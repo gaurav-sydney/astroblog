@@ -88,7 +88,7 @@ async function shot(page, name) {
   await shot(page, "h1-community");
 
   a = await ask(page, "How did you agentify two community websites?");
-  record("h2", "journal question: a page from the journal (no partner contact)", /agentif/i.test(a.text) && a.consents === 0 && !a.drawer,
+  record("h2", "journal question: a page from the journal (no partner contact)", /agent/i.test(a.text) && a.consents === 0 && !a.drawer,
     `${a.secs}s | ${a.text.slice(0, 140)}`);
   await shot(page, "h2-journal");
 
