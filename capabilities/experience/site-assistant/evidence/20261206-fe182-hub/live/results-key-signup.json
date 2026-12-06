@@ -1,0 +1,24 @@
+{
+ "url": "https://automationworker.io/",
+ "at": "2026-12-06T12:35:57.359Z",
+ "results": [
+  {
+   "id": "k0",
+   "name": "the reader's key is set in the browser (provider from its prefix)",
+   "pass": true,
+   "detail": "Your AI key is connected. Ask anything — the journal, or the connected community sites."
+  },
+  {
+   "id": "k5",
+   "name": "newsletter sign-up at the community group: its window, then a reference in the chat",
+   "pass": true,
+   "detail": "window: Subscribe to the WPCG newsletter The assistant on automationworker.io asked WPCG to do this for you. | chat tail:  🎉 If everything went smoothly, you should soon be receiving community news and events from Wentworth Point! If you run into any issues, you can refer to reference AG-EF4C55 when contacting the WPCG."
+  },
+  {
+   "id": "k9",
+   "name": "key run: no page errors; the model was called",
+   "pass": true,
+   "detail": "errors: none; model calls 5 (200)"
+  }
+ ]
+}

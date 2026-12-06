@@ -92,8 +92,10 @@ async function setKey(page) {
   // The reader's path: paste the key. The runtime picks the provider from its prefix (sk-ant- -> Anthropic).
   await page.fill("#ns-key", KEY);
   await page.click("#ns-apply");
-  // Saving checks the key, then reloads the page: wait until the reloaded page reports the key, surviving the reload.
-  const until = Date.now() + 60000;
+  // Saving checks the key, then the runtime reloads the page (twice, on a live origin): let the reloads settle, then
+  // wait until the page reports the key.
+  await page.waitForTimeout(8000);
+  const until = Date.now() + 90000;
   while (Date.now() < until) {
     await page.waitForTimeout(1000);
     const ok = await page.evaluate(() => Boolean(window.__nsweb?.engine?.byokKey) && Boolean(document.querySelector("#canvas-cards .aw-card"))
@@ -213,8 +215,14 @@ async function waitTurn(page, timeout = 120000) {
     }
     if (WRITES) {
       await ask(page, "Please subscribe me to the community group's newsletter");
-      await page.waitForSelector("#aw-drawer .ns-consent:not(.ns-action-window) [data-d=allow], #aw-drawer .ns-action-window [data-d=open]", { timeout: 90000 })
-        .catch(async (e) => { fs.writeFileSync(`${out}/k5-chat.txt`, scrub(await page.locator("#ns-msgs").innerText())); throw e; });
+      const prompt = "#aw-drawer .ns-consent:not(.ns-action-window) [data-d=allow], #aw-drawer .ns-action-window [data-d=open]";
+      if (!(await page.waitForSelector(prompt, { timeout: 60000 }).catch(() => null))) {
+        // The agent may ask "Shall I go ahead?" first: answer as a reader would, in the chat.
+        await page.fill("#ns-input", "Yes, go ahead.");
+        await page.click("#ns-send");
+        await page.waitForSelector(prompt, { timeout: 90000 })
+          .catch(async (e) => { fs.writeFileSync(`${out}/k5-chat.txt`, scrub(await page.locator("#ns-msgs").innerText())); throw e; });
+      }
       if (await page.locator("#aw-drawer .ns-consent:not(.ns-action-window) [data-d=allow]").count()) {
         await page.locator("#aw-drawer .ns-consent:not(.ns-action-window) [data-d=allow]").last().click().catch(() => {});
       }
