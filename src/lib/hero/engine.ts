@@ -140,6 +140,8 @@ async function complete(engine: Engine, messages: Message[], withTools: boolean,
  */
 export async function answer(turn: Turn, prompt: string, host: ToolHost, emit: (e: HeroEvent) => void, signal: AbortSignal) {
   let engine = await pickEngine();
+  // One turn's tool results, shared by every engine it falls back to: a partner is contacted once per question.
+  host.cache = new Map();
   for (;;) {
     emit({ type: "engine", engine, label: engineLabel(engine) });
     try {
@@ -159,10 +161,19 @@ export async function answer(turn: Turn, prompt: string, host: ToolHost, emit: (
         emit({ type: "error", message: String(error?.message || error) });
         return;
       }
-      emit({ type: "fallback", from: engine, to: next, reason: String(error?.message || error).slice(0, 200) });
+      emit({ type: "fallback", from: engine, to: next, reason: shortReason(String(error?.message || error)) });
       engine = next;
     }
   }
+}
+
+/** A provider error as a few plain words; the full text stays in the details. */
+function shortReason(message: string): string {
+  if (/upstream providers failed|502|503|overloaded/i.test(message)) return "its service was unavailable";
+  if (/401|403|invalid.*key|authentication/i.test(message)) return "the key was refused";
+  if (/429|rate|limit|budget/i.test(message)) return "it is at its limit";
+  if (/empty answer/i.test(message)) return "it returned nothing";
+  return message.slice(0, 80);
 }
 
 function engineLabel(engine: Engine): string {

@@ -45,12 +45,12 @@ async function ask(page, question, { allow = true, timeout = 180000 } = {}) {
   const t0 = Date.now();
   let consents = 0;
   for (;;) {
-    const consent = page.locator(".gh-attention .gh-primary", { hasText: "Allow" });
+    const consent = page.locator(".gh-attention .gh-primary", { hasText: /^Allow$/ });
     if (await consent.count()) {
       consents++;
       await (allow ? consent : page.locator(".gh-attention .gh-secondary")).first().click();
     }
-    if (await page.locator(".gh-attention .gh-primary", { hasText: "Open" }).count()) return { window: true, consents };
+    if (await page.locator(".gh-attention .gh-primary", { hasText: /^Open / }).count()) return { window: true, consents, steps: "", text: "", drawer: false, secs: 0 };
     const busy = await page.evaluate(() => (document.querySelector(".gh-go")?.textContent || "").includes("Composing"));
     if (!busy && Date.now() - t0 > 1500) break;
     if (Date.now() - t0 > timeout) throw new Error(`no page after ${timeout / 1000}s for "${question}"`);
@@ -97,7 +97,7 @@ async function shot(page, name) {
 
   if (WRITES) {
     const w = await ask(page, "Send the sports club an enquiry about junior programs");
-    const [popup] = await Promise.all([context.waitForEvent("page"), page.locator(".gh-attention .gh-primary", { hasText: "Open" }).click()]);
+    const [popup] = await Promise.all([context.waitForEvent("page"), page.locator(".gh-attention .gh-primary", { hasText: /^Open / }).click()]);
     await popup.waitForSelector("form");
     const intro = (await popup.locator("main").innerText()).replace(/\s+/g, " ");
     await popup.fill('[name="name"]', "Agentic web test");

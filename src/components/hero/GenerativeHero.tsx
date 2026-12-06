@@ -8,6 +8,7 @@ import { answer, pickEngine, type HeroEvent, type Turn } from "../../lib/hero/en
 import { loadPartners, type Partner, type ToolHost } from "../../lib/hero/tools";
 
 type Step = { id: string; label: string; state: string; detail?: string };
+type Note = { text: string; detail?: string };
 type Attention =
   | { kind: "consent"; partner: Partner; purpose: string; resolve: (ok: boolean) => void }
   | { kind: "window"; brand: string; url: string; origin: string; resolve: (w: Window) => void; reject: (e: Error) => void; blocked?: boolean }
@@ -16,9 +17,9 @@ type Attention =
 const THEME = {
   intelligentFont: "var(--body)",
   intelligentMono: "var(--mono)",
-  intelligentCanvas: "transparent",
-  intelligentSurface: "var(--hero-surface)",
-  intelligentSurfaceStrong: "var(--hero-surface-strong)",
+  intelligentCanvas: "var(--charcoal)",
+  intelligentSurface: "var(--slate)",
+  intelligentSurfaceStrong: "var(--slate)",
   intelligentInk: "var(--mist)",
   intelligentMuted: "var(--hero-muted)",
   intelligentFaint: "var(--hero-faint)",
@@ -48,7 +49,7 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
   const [streaming, setStreaming] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
   const [engine, setEngine] = useState("");
-  const [notes, setNotes] = useState<string[]>([]);
+  const [notes, setNotes] = useState<Note[]>([]);
   const [attention, setAttention] = useState<Attention>(null);
   const [signup, setSignup] = useState(false);
   const [blocked, setBlocked] = useState("");
@@ -79,6 +80,7 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
     const controller = new AbortController();
     abort.current = controller;
     setAsked(q);
+    document.getElementById("hero")?.classList.add("asked");
     setPage(null);
     setSteps([]);
     setNotes([]);
@@ -94,8 +96,8 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
       if (e.type === "engine") setEngine(e.label);
       else if (e.type === "tool") setSteps((s) => [...s.filter((x) => x.id !== e.id), { id: e.id, label: e.label, state: e.state, detail: e.detail }]);
       else if (e.type === "text") { lastPage.current = e.text; setPage(e.text); }
-      else if (e.type === "fallback") setNotes((n) => [...n, `${e.from === "byok" ? "Your AI provider" : "The site's engine"} couldn't answer (${e.reason.slice(0, 90)}), so this page was composed ${e.to === "server" ? "by the site's engine" : "without a model"}.`]);
-      else if (e.type === "error") setNotes((n) => [...n, e.message]);
+      else if (e.type === "fallback") setNotes((n) => [...n, { text: `${e.from === "byok" ? "Your AI provider" : "The site's engine"} couldn't answer (${e.reason}). Answered ${e.to === "server" ? "with the site's engine" : "without a model"} instead.` }]);
+      else if (e.type === "error") setNotes((n) => [...n, { text: "This question couldn't be answered just now.", detail: e.message }]);
     }, controller.signal);
     setStreaming(false);
     setAttention(null);
@@ -155,7 +157,9 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
               {steps.map((s) => <li key={s.id} className={`gh-step ${s.state}`} title={s.detail || ""}>{s.label}</li>)}
               {streaming && <li className="gh-step running">{page ? "Composing the page" : "Thinking"}</li>}
             </ol>
-            {notes.map((n, i) => <p key={i} className="gh-note">{n}</p>)}
+            {notes.map((n, i) => (
+              <div key={i} className="gh-note">{n.text}{n.detail && <details><summary>Details</summary><code>{n.detail.slice(0, 300)}</code></details>}</div>
+            ))}
           </aside>
           <div className="gh-page" onClickCapture={guardLinks}>
             {attention?.kind === "consent" && (

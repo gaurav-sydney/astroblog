@@ -17,6 +17,8 @@ export interface ToolHost {
   windowPrompt(args: { url: string; origin: string; brand: string; signal?: AbortSignal }): Promise<Window>;
   /** Show the journal's own newsletter sign-up on the hero. */
   showSignup(): void;
+  /** This turn's tool results, so a fallback engine reuses them instead of asking again. Set per turn by the engine. */
+  cache?: Map<string, unknown>;
 }
 
 type Post = { id: string; issue: number; title: string; excerpt: string; date: string; tags: string[]; url: string; text: string };
@@ -64,6 +66,15 @@ type Progress = (state: "running" | "done" | "failed" | "declined", label: strin
  * Run one tool. Never throws: a failure comes back to the model as {error}, so it can say so on the page.
  */
 export async function runTool(name: string, args: Record<string, any>, host: ToolHost, progress: Progress): Promise<unknown> {
+  const key = `${name}:${JSON.stringify(args)}`;
+  const reads = name !== "partner_action" && name !== "journal_signup";
+  if (reads && host.cache?.has(key)) return host.cache.get(key);
+  const result = await runToolOnce(name, args, host, progress);
+  if (reads) host.cache?.set(key, result);
+  return result;
+}
+
+async function runToolOnce(name: string, args: Record<string, any>, host: ToolHost, progress: Progress): Promise<unknown> {
   try {
     switch (name) {
       case "journal_search": {
