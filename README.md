@@ -1,6 +1,10 @@
-# Automation Worker (automationworker.io)
+# AutomationWorker (automationworker.io)
 
-Gaurav's own publication, and everything that runs it: the blog, its in-page assistant and its newsletter binding.
+*From Manual Work to Autonomous Work.*
+
+Gaurav's own publication, and everything that runs it: the journal, its generative hero, its chat assistant, its
+newsletter binding, and the reusable **WordPress agentification kit** (`kits/wordpress-agentify/`) built for the
+Agentic Web challenge.
 This repo uses the FRACTEDGE-platform delivery layout. Its root is `delivery/automation-worker/`: `business.yaml`
 names the domains, each domain lists its capabilities, and each capability is a bundle
 (`capabilities/<domain>/<capability>/`) with its manifest, features, integrations, tests and evidence. The Astro app
@@ -12,7 +16,8 @@ stays at the root, because Astro needs `src/` and `public/` there; bundles point
 | --- | --- | --- |
 | `business.yaml` | The business manifest (domains: communications, content, experience) | |
 | `capabilities/content/blog/` | The blog product: launch and posts features, Hostinger integration, live evidence | Live |
-| `capabilities/experience/site-assistant/` | The agentic-web assistant (FE-122): feature, runtime map, contract tests, live checks, evidence | Live; FE-125 open |
+| `capabilities/experience/site-assistant/` | The two assistant surfaces (FE-122, FE-182): the generative hero and the chat, `assistant.yaml` (engines, caps), contract tests, live acceptance (`tests/live/hero_acceptance.cjs`), evidence | Live |
+| `kits/wordpress-agentify/` | The reusable kit: a WordPress plugin that publishes a site's agent network with public reads and consented writes, the runtime build and its declared patches ([kits/wordpress-agentify/README.md](kits/wordpress-agentify/README.md)) | Running on the two partner staging sites |
 | `capabilities/experience/seo/` | Search and share metadata (FE-129 M2): sitemap, RSS, robots.txt, JSON-LD, Open Graph and Twitter cards, the share card, the `seo` gate | Built; live with the first deploy after go-live |
 | `capabilities/communications/newsletter/` | The newsletter binding (DP-033): the live Brevo form, and the n8n subscribe and broadcast workflows with contracts, fixtures and tests | Form live; n8n deployed inactive |
 | `docs/` | The runbook, the launch handoff, DP-033 and the end-to-end review ([docs/README.md](docs/README.md)) | |
@@ -34,8 +39,10 @@ Factory code (the newsletter capability, the Brevo adapter and twin, the Windmil
 
 ## Site
 
-Astro static site. Palette charcoal `#15171C` / off-white `#F5F3EE` / teal `#10B5A6` / orange `#EA6B2E`;
-Space Grotesk + Inter + JetBrains Mono; connected-node motif (`src/components/NodeMotif.astro`).
+Astro static site, with one React island (the generative hero). Brand: the approved Concept 4 kit
+(`public/branding/`: logos, favicons, share card). Teal `#0D9488`, navy `#1E293B`, amber `#F59E0B`, charcoal
+`#111827`; Inter (Source Sans 3 as the alternate) and IBM Plex Mono. Tokens live in `src/styles/global.css` and
+`capabilities/content/blog/design/brand.json`; the `brand` gate keeps them equal.
 
     npm ci
     npm run build      # → dist/ (public build values come from deploy/delivery.json)
@@ -46,38 +53,58 @@ Space Grotesk + Inter + JetBrains Mono; connected-node motif (`src/components/No
 - Deploy: [`docs/runbooks/AGENTIFY-STATIC-SITE.md`](docs/runbooks/AGENTIFY-STATIC-SITE.md) (zip `dist/`, including `.htaccess`, upload, deploy, purge, check live).
 - Broadcast-on-publish (DP-033) is not wired yet and stays off until enabled.
 
-## On-page assistant (open agentic website, FE-122)
+## Two surfaces: the generative hero and the chat (FE-182)
 
-The home page carries an assistant built with the `agentify-website` skill of
-[cognizant-ai-labs/agentic-web](https://github.com/cognizant-ai-labs/agentic-web) (runtime copied from `5cf01ae`).
-It runs in the visitor's browser on **their own LLM key** (default hosted Otari, `alibaba/qwen3.8-flash`; OpenRouter
-sign-in and other providers in **⚙ AI model settings**). The assistant sends the visitor's messages, and the posts it
-reads, to the provider the visitor picks. Nothing runs on our server: the site stays static.
+They are separate, and neither opens the other.
 
-- Network URL: `https://automationworker.io/automation_worker_assistant` (one agent, `automation_worker_guide`).
-- Tools: `website_list_posts`, `website_read_post`, `website_search_posts` (read, from `/site-content.json`, built
-  from the `posts` collection) and `website_subscribe` (irreversible: a confirmation dialog first, then the same
-  Brevo form the page uses, posted into a hidden frame; Brevo runs double opt-in). Without
-  `PUBLIC_BREVO_FORM_ACTION` the action refuses and points to the contact address, like the form.
-- Other agent sites that call this network get no site tools; their assistant points to this site's page.
-- Files the skill adds under `public/`: `runtime/` (unchanged copy), `page.js` (page object shared by the form and the
-  assistant), `site-actions.js`, `site.js`, `automation_worker_assistant.hocon` (source) →
-  `automation_worker_assistant.network.json`, `agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/`,
-  `bridge/`. `.htaccess` adds CORS on the public agent files and the sandbox worker's CSP. Plus
-  `src/pages/site-content.json.ts`, `src/styles/assistant.css` and the mount section in `src/pages/index.astro`.
-- Rebuild the network after editing the `.hocon` or the manifest (never edit generated files), then test:
+**The generative hero** (`src/components/hero/GenerativeHero.tsx`, `src/lib/hero/`) is the home page's first screen.
+A question composes the answer page itself, streamed as [OpenUI](https://github.com/thesysdev/openui) Lang and rendered
+with `@openuidev/react-lang` and the intelligent-ui component library (versions pinned exactly; the `factory` gate
+checks them). The model gathers facts with tools before it writes:
 
-      node <agentic-web>/skills/agentify-website/scripts/build_network.mjs public/automation_worker_assistant.hocon --manifest public/agent-manifest.json
-      npm run build && node --test "capabilities/experience/site-assistant/tests/*.test.mjs"
+- `journal_search`, `journal_read`: the journal's own posts;
+- `community_group`, `sports_club`: the two partner sites (Wentworth Point Community Group and Wentworth Point Sports
+  Club, on staging), read through their agentic-web bridges after the reader allows contact with each site;
+- `partner_action`: a write the reader asked for (a newsletter sign-up, an enquiry). It opens the partner's own window,
+  where the reader types their details; the hero gets back only a reference. Every challenge write is tagged
+  `TEST via AW agent`;
+- `journal_signup`: the journal's own newsletter form.
 
-- Try it locally: `node <agentic-web>/skills/agentify-website/scripts/serve_site.mjs dist --port 8080`, open
-  http://127.0.0.1:8080/, add a low-limit key, and afterwards **Delete setup** and close the tab.
+Follow-up buttons and forms on a composed page ask the next question. **Stop** ends a turn at any point.
 
-### Local runtime patch (FE-122, 19 Nov 2026)
+Engines, in order, each falling back to the next:
 
-`public/runtime/` is the skill's runtime with **two marked local patches** (search for `LOCAL PATCH`); report them
-upstream to cognizant-ai-labs/agentic-web and drop them when the runtime fixes it:
+1. **The reader's own key**, from the assistant's ⚙ settings, sent straight to their provider from the browser.
+2. **The site's capped engine**, `public/api/hero.php`. Its config and key live on the host, outside the web root and
+   never in this repo: `~/fx-config/aw-hero.json` (switch, end date, model, token and request caps, allowed origins)
+   and `~/fx-config/aw-anthropic.key`. Counters only, no reader data, in `~/fx-state/aw-hero/`. It is on for the
+   challenge testing window; set `"enabled": false` to switch it off.
+3. **Rules**: OpenUI pages composed from the same tools, with no model.
 
-- `llm.js`: an `error` object inside a streamed (HTTP 200) response, as OpenRouter sends for free-model rate limits,
-  now fails the call with the provider's message. Before, it was ignored and the turn ended with nothing on screen.
-- `ui.js`: a turn that ends with no text and no presentation now says so instead of showing nothing.
+The model's instructions are generated: `node scripts/hero-prompt.mjs` writes `public/aw/openui-prompt.txt` from the
+component library and the site's rules (the build runs it; `--check` reports drift).
+
+**The chat** is the agentic-web runtime's drawer, opened only by the header's **Chat** button. It is built from the
+FRACTEDGE agent assistant factory (`capabilities/experience/site-assistant/assistant.yaml`) and runs on the reader's
+own key, with the journal tools (`website_list_posts`, `website_read_post`, `website_search_posts`,
+`website_subscribe`) and the same two partner networks.
+
+- Network: `https://automationworker.io/automation_worker_assistant` (source `public/automation_worker_assistant.hocon`,
+  manifest `public/agent-manifest.json`; regenerate, never hand-edit, the `.network.json`).
+- Partners: `public/aw/partners.json`, kept in sync by `scripts/agent-sync.mjs`.
+- `public/runtime/` is the agentic-web reference runtime with the kit's declared patches applied
+  (`kits/wordpress-agentify/runtime-patches/patches.json`): provider errors inside a stream are shown, empty answers say
+  so, and each surface shows its own partner window prompt. They are offered upstream; drop each once upstream has it.
+
+Test the hero in a real browser (no key, the reader's key, writes; the key file is read, never printed):
+
+    AW_KEY_FILE=<key file> FX_TEST_EMAIL=<test inbox> CHROME_LIBS=<dir> \
+      node capabilities/experience/site-assistant/tests/live/hero_acceptance.cjs <site url> <out dir> [--writes]
+
+## Deploying over SSH (until the API deploy is set up)
+
+- Sync with `rsync -a --checksum --delete --filter='P /_astro/**'`. Release files all carry the same 1980 date, so a
+  size-and-date check skips changed files of the same size. Keep old `_astro/` assets: the CDN may still serve cached
+  HTML that references them.
+- Treat any difference `deploy/verify_live.mjs` reports as a failed deploy.
+- The partner staging sites rate-limit writes per visitor per hour; space out live write tests.
