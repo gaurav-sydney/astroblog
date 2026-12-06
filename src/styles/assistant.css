@@ -155,3 +155,4 @@ body > dialog button { margin-right: 8px; }
   #agent-app .ns-devtoggle { display: none; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
 }
+#agent-app .ns-msg.aw-note { background: #FEF3C7; color: var(--ink); border-left: 3px solid var(--amber); }

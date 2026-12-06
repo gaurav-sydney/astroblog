@@ -64,12 +64,16 @@ export class Hero {
     Hero.engine = engine;
     Bench.mode(Hero.mount.modelReady() ? "model" : "rules");
     trace.addEventListener("event", (event) => Bench.trace(event.detail));
-    document.addEventListener("aw:turn-start", () => Bench.step("run", "Agent turn started on your key"));
+    let asked = "";
+    document.addEventListener("aw:turn-start", (event) => {
+      asked = event.detail?.text || "";
+      Bench.step("run", "Agent turn started on your key");
+    });
     document.addEventListener("aw:turn-end", (event) => {
       const { text, error } = event.detail;
       if (error) {
-        Bench.step("fail", cleanLine(error));
-        Hero.answer("The model could not answer. The conversation panel shows what happened; the journal below still works.");
+        Bench.step("fail", `${providerLabel(error)} failed: ${cleanLine(error)}`);
+        Hero.fallback(asked, error);
       } else {
         Bench.done();
         if (text) {
@@ -77,6 +81,29 @@ export class Hero {
         }
       }
     });
+  }
+
+  /**
+   * The model failed (a provider outage, a model the router no longer serves, a spent key): answer the same question
+   * without the model, as the rules engine does for a reader with no key, and say so plainly.
+   */
+  static async fallback(question, error) {
+    Bench.step("rule", "Answering without the model");
+    Hero.mount.noteInChat(`${providerLabel(error)} couldn't answer just now, so this page answered without the model (on the page, behind this panel). Try again in a moment, or pick another model in ⚙ AI model settings.`);
+    if (!question) {
+      Hero.answer("The model could not answer. The conversation panel shows what happened; the journal below still works.");
+      return;
+    }
+    Hero.mount.closeDrawerOnSmallScreens();
+    await Rules.answer(question);
+    const box = document.querySelector("#canvas-answer");
+    if (box) {
+      const note = document.createElement("p");
+      note.className = "canvas-sources";
+      note.textContent = `Answered without the model: ${providerLabel(error)} failed (${cleanLine(error).slice(0, 80)}).`;
+      box.append(note);
+      box.hidden = false;
+    }
   }
 
   /**
@@ -605,6 +632,18 @@ function formatWhen(value) {
   }
   const date = d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   return /[ T]00:00(:00)?$/.test(text) || text.length <= 10 ? date : `${date}, ${d.toLocaleTimeString("en-AU", { hour: "numeric", minute: "2-digit" })}`;
+}
+
+/**
+ * Which AI provider an error came from, from its wording, for a plain sentence to the reader.
+ */
+function providerLabel(error) {
+  const text = String(error || "");
+  const route = (window.__nsweb?.engine?.routerOverride || "") + " " + text;
+  if (/otari/i.test(route) || /All upstream providers failed/i.test(text)) return "The AI router (Otari)";
+  if (/anthropic/i.test(route)) return "Anthropic";
+  if (/openrouter/i.test(route)) return "OpenRouter";
+  return "The AI provider";
 }
 
 function cleanLine(value) {

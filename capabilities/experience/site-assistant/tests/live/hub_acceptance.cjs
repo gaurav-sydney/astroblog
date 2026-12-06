@@ -170,6 +170,29 @@ async function waitTurn(page, timeout = 120000) {
     await context.close();
   }
 
+  if (process.env.FAIL_ROUTER) {
+    // ---- the model's provider fails (FAIL_ROUTER: a router that errors, e.g. mock_provider.mjs in error mode) ----
+    const { context, page } = await open(browser);
+    await page.evaluate(async (router) => {
+      const m = await import("/runtime/byok.js");
+      m.saveTabByokSetup({ key: "test-key", model: "mock-model", router });
+    }, process.env.FAIL_ROUTER);
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForFunction(() => window.__nsweb && document.querySelector("#canvas-cards .aw-card"), null, { timeout: 60000 });
+    await ask(page, "What are the latest results at the sports club?");
+    await page.waitForSelector("#canvas-cards .consent", { timeout: 90000 });
+    await page.locator("#canvas-cards .consent button", { hasText: "Allow" }).click();
+    await page.waitForSelector("#canvas-cards .aw-partner", { timeout: 60000 });
+    const note = (await page.locator("#ns-msgs .aw-note").last().innerText().catch(() => "")).replace(/\s+/g, " ");
+    const answer = await page.locator("#canvas-answer").innerText();
+    record("f1", "provider fails -> a plain note in the chat, and the page answers without the model (partner cards)",
+      /couldn't answer just now/.test(note) && /Answered without the model/.test(answer) && (await page.locator("#canvas-cards .aw-partner").count()) > 0,
+      `note: ${note.slice(0, 120)} | answer: ${answer.slice(-120)}`);
+    await shot(page, "f1-provider-fails");
+    record("f9", "provider failure run: no page errors", !page.errors.length, page.errors.slice(0, 2).join(" | ") || "none");
+    await context.close();
+  }
+
   if (ONLY !== "nokey" && KEY) {
     // ---- with the reader's own key: the agent, partner calls on the runtime's consent card ----
     const { context, page } = await open(browser);

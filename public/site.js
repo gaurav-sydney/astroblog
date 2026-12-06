@@ -189,6 +189,30 @@ export class AssistantMount {
   }
 
   /**
+   * A plain note from the site in the chat, under whatever the runtime showed (such as a provider error).
+   */
+  static noteInChat(text) {
+    const msgs = document.querySelector("#ns-msgs");
+    if (!msgs) {
+      return;
+    }
+    const note = document.createElement("div");
+    note.className = "ns-msg bot aw-note";
+    note.textContent = text;
+    msgs.append(note);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  /**
+   * On a phone the drawer covers the page; close it so the reader sees the answer drawn there.
+   */
+  static closeDrawerOnSmallScreens() {
+    if (window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+      AssistantMount.closeDrawer();
+    }
+  }
+
+  /**
    * The D10 BYOK note, next to the AI model settings.
    */
   static addByokNote() {
