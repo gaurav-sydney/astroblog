@@ -13,7 +13,7 @@ export class AssistantMount {
   /**
    * The first chat message once the visitor has a key: what the assistant can do here.
    */
-  static GREETING = "I can tell you what this blog has published, find the post that covers your question, summarise it, and subscribe you to new issues.";
+  static GREETING = "Hi — I'm the Automationworker assistant. Ask me about the journal, the agentic web, or the two community sites I'm connected to.";
 
   /**
    * The confirmation dialog's words for each irreversible action. Name each button after
@@ -22,7 +22,7 @@ export class AssistantMount {
    */
   static DIALOGS = {
     "subscribe": {
-      title: "Subscribe to Automation Worker?",
+      title: "Subscribe to Automationworker?",
       sentence: "We will ask Brevo to email a confirmation link to this address. Nothing else arrives until you click it.",
       confirm: "Send the confirmation email",
       decline: "Don't subscribe",
@@ -30,53 +30,186 @@ export class AssistantMount {
   };
 
   /**
-   * Boot the runtime and report the result in the status line.
+   * The D10 visitor copy (welcome note and BYOK blurb), filled in from assistant.yaml by scripts/agent-sync.mjs.
+   */
+  static COPY = { opening: AssistantMount.GREETING, byok: "" };
+
+  /**
+   * Boot the runtime, wire the conversation drawer, and report the result in the status line.
+   *
+   * The hero on the home page (hero.js) asks through the same engine: a question goes into this chat, so consent
+   * cards and partner windows appear here, while the generative UI renders on the page.
    *
    * :return: The runtime engine, or null when boot failed.
    */
   static async start() {
     const status = document.querySelector("#assistant-status");
     const siteBase = new URL("./", import.meta.url).href;
+    AssistantMount.wireDrawer();
     try {
-      // Load the runtime here, so a missing or broken runtime is reported too.
+      AssistantMount.COPY = await fetch(new URL("aw/copy.json", siteBase)).then((r) => r.json());
+    } catch {
+      // The built-in greeting stays.
+    }
+    try {
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       AssistantMount.engine = booted.engine;
+      AssistantMount.trace = booted.trace;
       AssistantMount.defaultReview = booted.engine.onActionConfirm;
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
-      // Without a key the chat cannot answer yet. This is the same test as the
-      // runtime's "API key required" badge in runtime/ui.js.
-      const needsKey = !booted.engine.mockLLM
-        && (!booted.engine.byokKey || booted.engine.byokKey === "demo");
+      AssistantMount.watchTurns(booted.engine);
+      const needsKey = !AssistantMount.modelReady();
       status.textContent = needsKey
-        ? "Add your AI key in ⚙ AI model settings, under the chat, to start."
-        : "Connected. Ask anything about the blog.";
+        ? "No AI key yet: the journal still answers, and connected sites answer with your OK. Add your own key in ⚙ AI model settings for the full agent."
+        : "Your AI key is connected. Ask anything — the journal, or the connected community sites.";
       AssistantMount.addSuggestions();
-      if (!needsKey) {
-        AssistantMount.greet();
-      }
+      AssistantMount.addByokNote();
+      AssistantMount.greet();
+      document.dispatchEvent(new CustomEvent("aw:assistant-ready", { detail: { engine: booted.engine, trace: booted.trace } }));
       return booted.engine;
     } catch (error) {
-      // The page must keep working without the assistant.
-      status.textContent = "The assistant could not load. You can still use the page directly.";
+      status.textContent = "The assistant could not load. You can still read and use the page directly.";
       console.error("Assistant startup failed", error);
       return null;
     }
   }
 
   /**
+   * True when the visitor has a usable model: a real key on a real router, or the published mock in tests.
+   */
+  static modelReady() {
+    const engine = AssistantMount.engine;
+    return Boolean(engine) && (engine.mockLLM || (engine.byokKey && engine.byokKey !== "demo"));
+  }
+
+  /**
+   * Open and close the conversation drawer from any [data-open-conversation] or [data-close-conversation] button.
+   */
+  static wireDrawer() {
+    for (const button of document.querySelectorAll("[data-open-conversation]")) {
+      button.addEventListener("click", () => AssistantMount.openDrawer(true));
+    }
+    for (const button of document.querySelectorAll("[data-close-conversation]")) {
+      button.addEventListener("click", () => AssistantMount.closeDrawer());
+    }
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !document.querySelector("#aw-drawer")?.hidden && !document.querySelector("dialog[open]")) {
+        AssistantMount.closeDrawer();
+      }
+    });
+    // Saving AI settings reloads the page: reopen the conversation the reader had open.
+    try {
+      if (sessionStorage.getItem("aw-drawer") === "open") {
+        AssistantMount.openDrawer(false);
+      }
+    } catch {
+      // storage blocked: the drawer starts closed
+    }
+  }
+
+  static openDrawer(focusInput = false) {
+    const drawer = document.querySelector("#aw-drawer");
+    if (!drawer) {
+      return;
+    }
+    drawer.hidden = false;
+    document.body.classList.add("aw-drawer-open");
+    try {
+      sessionStorage.setItem("aw-drawer", "open");
+    } catch {
+      // storage blocked
+    }
+    for (const b of document.querySelectorAll("[data-open-conversation]")) {
+      b.setAttribute("aria-expanded", "true");
+    }
+    if (focusInput) {
+      setTimeout(() => document.querySelector("#ns-input")?.focus(), 50);
+    }
+  }
+
+  static closeDrawer() {
+    const drawer = document.querySelector("#aw-drawer");
+    if (drawer) {
+      drawer.hidden = true;
+    }
+    document.body.classList.remove("aw-drawer-open");
+    try {
+      sessionStorage.removeItem("aw-drawer");
+    } catch {
+      // storage blocked
+    }
+    for (const b of document.querySelectorAll("[data-open-conversation]")) {
+      b.setAttribute("aria-expanded", "false");
+    }
+  }
+
+  /**
+   * Ask through the chat, as if the visitor typed it: the turn, its consent cards and any partner window show in
+   * the conversation.
+   *
+   * :param question: The visitor's question.
+   */
+  static send(question) {
+    const input = document.querySelector("#ns-input");
+    const send = document.querySelector("#ns-send");
+    if (!input || !send) {
+      return false;
+    }
+    AssistantMount.openDrawer(false);
+    input.value = question;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    send.click();
+    return true;
+  }
+
+  /**
+   * Tell the page when a model turn starts and ends, with its final text, so the hero can show it.
+   *
+   * :param engine: The runtime engine.
+   */
+  static watchTurns(engine) {
+    const run = engine.runTurn.bind(engine);
+    engine.runTurn = async (text, options) => {
+      document.dispatchEvent(new CustomEvent("aw:turn-start", { detail: { text } }));
+      try {
+        const result = await run(text, options);
+        document.dispatchEvent(new CustomEvent("aw:turn-end", { detail: { text: result?.text || "" } }));
+        return result;
+      } catch (error) {
+        document.dispatchEvent(new CustomEvent("aw:turn-end", { detail: { error: String(error.message || error) } }));
+        throw error;
+      }
+    };
+  }
+
+  /**
+   * The D10 BYOK note, next to the AI model settings.
+   */
+  static addByokNote() {
+    const settings = document.querySelector('#agent-app [data-ns-slot="settings"]');
+    if (!settings || !AssistantMount.COPY.byok || settings.querySelector(".aw-byok")) {
+      return;
+    }
+    const note = document.createElement("p");
+    note.className = "aw-byok";
+    note.textContent = AssistantMount.COPY.byok;
+    settings.prepend(note);
+  }
+
+  /**
    * Questions a reader can send with one tap. Each is answerable from the posts; the last shows the confirmed action.
    */
   static SUGGESTIONS = [
-    "What has the blog published?",
-    "Summarise the post on MCP",
-    "Who should own the process: n8n or Windmill?",
-    "Subscribe me to new issues",
+    "Show me the agentic web challenge entry",
+    "What's on at the community group?",
+    "What's happening at the sports club?",
+    "Send the sports club an enquiry",
   ];
 
   /**
@@ -117,7 +250,7 @@ export class AssistantMount {
   static greet() {
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (first) {
-      first.textContent = AssistantMount.GREETING;
+      first.textContent = AssistantMount.COPY.opening || AssistantMount.GREETING;
     }
   }
 
@@ -336,5 +469,8 @@ export class AssistantMount {
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
+  if (document.querySelector("#hero")) {
+    import("./hero.js").then(({ Hero }) => Hero.start(AssistantMount)).catch((error) => console.error("Hero failed", error));
+  }
   await AssistantMount.start();
 }

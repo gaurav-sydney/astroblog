@@ -1,77 +1,185 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import NodeMotif from '../components/NodeMotif.astro';
 import Subscribe from '../components/Subscribe.astro';
-import { SITE } from '../config';
-import '../styles/assistant.css';
+import partners from '../../public/aw/partners.json';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+const ABOUT: Record<string, { name: string; asks: string[]; what: string }> = {
+  wpcg: { name: 'Wentworth Point Community Group', what: 'Events, the local business directory, community news and its newsletter.',
+    asks: ["What's on at the community group?", 'Subscribe me to the community group newsletter'] },
+  wpsc: { name: 'Wentworth Point Sports Club', what: 'Club news, results, programs, the timetable, venue hire and roles.',
+    asks: ["What's happening at the sports club?", 'Send the sports club an enquiry about junior programs'] },
+};
+const chips = [
+  'Show me the agentic web challenge entry',
+  "What's on at the community group?",
+  'Latest results at the sports club',
+  'Send the sports club an enquiry',
+  'Subscribe me to new issues',
+];
 ---
 <Base>
-  <section class="hero dark">
-    <div class="wrap grid">
-      <div>
-        <p class="eyebrow">A publication by {SITE.author}</p>
-        <h1>Automating real work, one connected step at a time.</h1>
-        <p class="lede">{SITE.tagline}</p>
-        <a class="btn" href="#subscribe">Get new issues</a>
+  <section id="hero" class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Independent engineering journal / 001</p>
+        <h1>Make work think<br />for itself.</h1>
+        <p class="lede">Field notes on AI agents, process orchestration and the experiments that turn disconnected tools into reliable workflows. This page is agent-ready: ask it anything, and it composes itself.</p>
+        <form id="ask" class="ask" role="search" aria-label="Ask Automationworker">
+          <label class="sr" for="ask-input">Ask the journal, or the community sites it is connected to</label>
+          <span class="ask-mark" aria-hidden="true">✦</span>
+          <input id="ask-input" name="q" type="text" autocomplete="off" maxlength="300"
+            placeholder="Ask the journal — or the community sites it's connected to…" />
+          <button class="btn" type="submit">Ask</button>
+        </form>
+        <div class="chips" aria-label="Try asking">
+          {chips.map((c) => <button type="button" class="ask-chip" data-ask={c}>{c}</button>)}
+        </div>
       </div>
-      <NodeMotif class="motif" />
+      <aside id="bench" class="bench" aria-label="Workbench: what the assistant is doing">
+        <div class="bench-head mono"><span>DISPATCH / VALIDATE</span><span id="bench-mode">ENGINE / STARTING</span></div>
+        <ol class="bench-steps mono" aria-hidden="true">
+          <li>GOAL</li><li>RUN</li><li>PROOF</li>
+        </ol>
+        <ol id="bench-log" class="bench-log mono" aria-live="polite">
+          <li class="bench-idle">$ waiting for a question</li>
+          <li class="bench-idle">&gt; consent before any partner contact</li>
+          <li class="bench-idle">&gt; your key never leaves this browser</li>
+        </ol>
+      </aside>
+    </div>
+    <div class="wrap topics">
+      <span class="marker" aria-hidden="true"></span>
+      <div class="topic-row">
+        <button type="button" class="chip" data-ask="What has the journal written about agents and experiments?">Agents / experiments</button>
+        <button type="button" class="chip" data-ask="What has the journal written about orchestration?">Orchestration</button>
+        <button type="button" class="chip" data-ask="Show me the agentic web challenge entry">Agentic web</button>
+        <button type="button" class="chip" data-ask="What has the journal published so far?">Field notes</button>
+      </div>
     </div>
   </section>
 
-  <section class="wrap list">
-    <p class="eyebrow">Latest writing</p>
-    {posts.map((p) => (
-      <article class="item">
-        <a href={`/posts/${p.id}`}>
-          <span class="meta mono">Issue #{String(p.data.issue).padStart(2, '0')} · {fmt(p.data.date)}</span>
-          <h2>{p.data.title}</h2>
-          <p>{p.data.excerpt}</p>
-          <span class="read">Read the issue →</span>
-        </a>
-      </article>
-    ))}
-  </section>
-
-  <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
-    <div class="assistant-intro">
-      <div>
-        <p class="eyebrow">Ask the blog</p>
-        <h2 id="assistant-heading">Ask Automation Worker</h2>
-        <p class="lede">Find a post, get it summarised, or subscribe to new issues. Answers come only from what's published here.</p>
+  <section id="canvas" class="canvas" aria-labelledby="canvas-label">
+    <div class="wrap">
+      <div class="canvas-head">
+        <p id="canvas-label" class="eyebrow">Composed for you · from the journal</p>
+        <button id="canvas-reset" type="button" class="btn ghost small" hidden>Back to the journal</button>
       </div>
-      <p id="assistant-status" role="status">Connecting the assistant…</p>
-      <p class="assistant-note">Runs in your browser on your own AI key: your messages and the posts it reads go to the provider you choose in ⚙ AI model settings. You confirm a subscription before anything is sent.</p>
-    </div>
-    <div id="agent-app">
-      <div data-ns-slot="header"></div>
-      <div class="assistant-panels">
-        <div data-ns-slot="chat"></div>
-        <div data-ns-slot="agents"></div>
+      <div id="canvas-answer" class="canvas-answer" aria-live="polite" hidden></div>
+      <div id="canvas-cards" class="canvas-cards" aria-live="polite">
+        <noscript><p>Turn on JavaScript to ask this page questions. The journal below works without it.</p></noscript>
       </div>
-      <div data-ns-slot="settings"></div>
     </div>
   </section>
 
-  <div class="dark"><div class="wrap"><Subscribe /></div></div>
-  <script is:inline type="module" src="/site.js"></script>
+  <section id="journal" class="wrap journal" aria-labelledby="journal-heading">
+    <p class="eyebrow">The journal</p>
+    <h2 id="journal-heading">Field notes</h2>
+    <div class="journal-list">
+      {posts.map((p) => (
+        <article class="entry">
+          <a href={`/posts/${p.id}/`}>
+            <span class="mono meta">Issue {String(p.data.issue).padStart(3, '0')} / {fmt(p.data.date)}{p.data.tags.length ? ` / ${p.data.tags.slice(0, 2).join(' · ')}` : ''}</span>
+            <h3>{p.data.title}</h3>
+            <p>{p.data.excerpt}</p>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="connected" class="dark connected" aria-labelledby="connected-heading">
+    <div class="wrap">
+      <p class="eyebrow">On the agentic web</p>
+      <h2 id="connected-heading">Two community sites, one consented conversation.</h2>
+      <p class="lede">These WordPress sites were agentified with a reusable kit. Their agents run in your browser, on your key, only after you agree — and anything you send goes through their own window, never through this page.</p>
+      <div class="nodes">
+        <article class="node hub">
+          <span class="mono badge">HUB</span>
+          <h3>Automationworker</h3>
+          <p>This journal's agent: answers from the posts, draws cards on this page, and asks the partners below.</p>
+          <p class="mono small"><a href="/agent-manifest.json">agent-manifest.json</a></p>
+        </article>
+        {Object.entries(partners).map(([key, p]) => (
+          <article class="node">
+            <span class="mono badge">PARTNER / {p.label}</span>
+            <h3>{ABOUT[key]?.name ?? p.label}</h3>
+            <p>{ABOUT[key]?.what}</p>
+            <p class="mono small">Shares: {[...p.reads, ...p.writes].map((a) => a.replace(/_/g, ' ')).join(' · ')}</p>
+            <p class="mono small host">{new URL(p.origin).host}</p>
+            <div class="node-asks">
+              {(ABOUT[key]?.asks ?? []).map((q) => <button type="button" class="ask-chip dark-chip" data-ask={q}>{q}</button>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><Subscribe /></div>
 </Base>
 <style>
-  .hero { padding: 72px 0 56px; overflow: hidden; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; }
-  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 14px 0 18px; }
-  .lede { font-size: 1.15rem; opacity: .8; max-width: 540px; margin: 0 0 28px; }
-  .hero :global(.motif) { width: 100%; max-width: 100%; height: auto; color: var(--paper); }
-  .list { padding-top: 56px; padding-bottom: 56px; }
-  .item { border-top: 1px solid var(--line); }
-  .item:last-child { border-bottom: 1px solid var(--line); }
-  .item a { display: block; padding: 28px 0; color: inherit; text-decoration: none; }
-  .item h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 8px 0; }
-  .item p { color: var(--muted); max-width: 680px; margin: 0 0 12px; }
-  .item a:hover h2 { color: var(--teal-ink); }
-  .meta { font-size: 13px; color: var(--muted); }
-  .read { font: 600 14px var(--display); color: var(--orange); }
-  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .hero :global(.motif) { max-width: 360px; } .hero { padding-top: 48px; } }
+  .hero { padding: 64px 0 28px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 48px; align-items: center; }
+  .hero h1 { margin: 14px 0 18px; }
+  .lede { font-size: 1.12rem; color: var(--muted); max-width: 60ch; margin: 0 0 26px; }
+  .ask { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 8px 16px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, .08); max-width: 640px; }
+  .ask:focus-within { border-color: var(--teal); box-shadow: 0 10px 34px rgba(13, 148, 136, .18); }
+  .ask-mark { color: var(--teal); font-size: 20px; }
+  .ask input { flex: 1; min-width: 0; border: 0; outline: none; font: 500 17px var(--body); color: var(--ink); background: transparent; padding: 10px 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 680px; }
+  .ask-chip { font: 500 13px/1.2 var(--body); padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
+  .ask-chip:hover { border-color: var(--teal); color: var(--teal-ink); }
+  .bench { background: var(--night); color: var(--mist); border-radius: 18px; padding: 18px; min-height: 300px; box-shadow: 0 20px 50px rgba(13, 20, 32, .25); }
+  .bench-head { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; letter-spacing: .08em; color: var(--mint); margin-bottom: 14px; flex-wrap: wrap; }
+  .bench-head #bench-mode { color: #94A3B8; }
+  .bench-steps { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; font-size: 12px; letter-spacing: .08em; }
+  .bench-steps li { background: var(--slate); border: 1px solid #334155; border-radius: 8px; padding: 9px 12px; color: var(--mint); position: relative; }
+  .bench.running .bench-steps li:nth-child(2) { border-color: var(--mint); box-shadow: 0 0 0 1px var(--mint) inset; }
+  .bench-log { list-style: none; margin: 0; padding: 0; font-size: 12.5px; line-height: 1.7; color: var(--mist); }
+  .bench-log li { overflow-wrap: anywhere; animation: rise .25s ease-out; }
+  .bench-log .bench-idle { color: #94A3B8; }
+  .bench-log .bench-consent, .bench-log .bench-call { color: var(--mint); }
+  .bench-log .bench-declined, .bench-log .bench-fail { color: #FEF3C7; }
+  .bench-log .bench-done, .bench-log .bench-receipt, .bench-log .bench-allowed { color: var(--mint); }
+  @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .topics { margin-top: 40px; }
+  .topic-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .topic-row .chip { border: 0; cursor: pointer; text-align: left; }
+  .topic-row .chip:hover { background: var(--teal-ink); color: var(--white); }
+  .canvas { padding: 36px 0 24px; border-top: 1px solid var(--line); background: linear-gradient(180deg, var(--white), var(--paper)); scroll-margin-top: 70px; }
+  .canvas-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .btn.small { padding: 9px 14px; font-size: 13px; }
+  .canvas-answer { max-width: 72ch; font-size: 1.12rem; margin: 6px 0 18px; }
+  .canvas-answer p { margin: 0 0 10px; }
+  .journal { padding-top: 56px; padding-bottom: 48px; }
+  .journal-list { display: grid; gap: 0; margin-top: 18px; }
+  .entry { border-top: 1px solid var(--line); }
+  .entry:last-child { border-bottom: 1px solid var(--line); }
+  .entry a { display: block; padding: 26px 0; color: inherit; text-decoration: none; }
+  .entry h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 8px 0; }
+  .entry p { color: var(--muted); max-width: 70ch; margin: 0; }
+  .entry a:hover h3 { color: var(--teal-ink); }
+  .meta { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-ink); }
+  .connected { padding: 64px 0; }
+  .connected .lede { color: #94A3B8; }
+  .nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .node { background: var(--slate); border: 1px solid #334155; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
+  .node.hub { border-color: var(--mint); }
+  .node h3 { margin: 4px 0 0; font-size: 1.3rem; }
+  .node p { margin: 0; color: var(--mist); }
+  .badge { font-size: 11px; letter-spacing: .08em; color: var(--mint); }
+  .small { font-size: 12px; color: #94A3B8 !important; }
+  .host { margin-top: auto !important; }
+  .node-asks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .dark-chip { background: transparent; color: var(--mint); border-color: #334155; }
+  .dark-chip:hover { border-color: var(--mint); color: var(--mint); }
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+    .nodes { grid-template-columns: minmax(0, 1fr); }
+    .topic-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero { padding-top: 36px; }
+  }
 </style>

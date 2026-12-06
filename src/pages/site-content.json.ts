@@ -3,6 +3,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../config';
+import partners from '../../public/aw/partners.json';
 
 function plain(markdown: string): string {
   return markdown
@@ -24,6 +25,8 @@ export const GET: APIRoute = async () => {
     site: SITE.name,
     url: SITE.url,
     contact: SITE.email,
+    // The connected partner agent sites, with the link to each one's own website (for the partner rules).
+    partners: Object.values(partners).map((p) => ({ name: p.label, website: `${p.origin}/`, network: p.network_url })),
     posts: posts.map((p) => ({
       id: p.id,
       issue: p.data.issue,

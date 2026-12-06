@@ -1,0 +1,8 @@
+# The agent-widget component library, vendored unchanged from the FRACTEDGE agent assistant factory
+# (capabilities/experience/agent-assistant-factory/lib/js/agent-widget, module 0.5.0). tests/gates/factory.test.mjs
+# fails when a file drifts from these hashes.
+module: fe.js/agent-widget@0.5.0
+runtime: cognizant-ai-labs/agentic-web@ffae6f28aeb936b8ed05708c0b88a411736d1f34 skills/agentify-website/runtime
+files:
+  94a8ae460c7a880681fad7754363f1ff9515e3b395ae27954e2396e0484bd103  components.js
+  b97c5771fa8cc5a1ce5faac81301294dcb670ec37030b37571d56d6f813f62e3  components.css

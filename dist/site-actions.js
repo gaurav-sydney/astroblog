@@ -11,6 +11,7 @@ class SiteActions {
     actions.register(SiteActions.readPostAction(App.page.postIds()));
     actions.register(SiteActions.searchPostsAction());
     actions.register(SiteActions.subscribeAction());
+    actions.register(SiteActions.showAction());
   }
 
   static listPostsAction() {
@@ -72,6 +73,59 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.subscribe(args.email),
+    };
+  }
+
+  /**
+   * Draw typed cards on the page's canvas (generative UI, FE-182). Changes nothing on any site.
+   */
+  static showAction() {
+    return {
+      name: "show",
+      description: "Show cards on this page's canvas after you answer: record_cards for journal posts (collection \"posts\", post ids from website_list_posts or website_search_posts), partner_cards for what a connected site's agent answered (partner \"wpcg\" or \"wpsc\", items copied from its answer with its exact links), subscribe_form for this journal's newsletter. Call it once per answer. Returns which cards were shown and why any were dropped.",
+      effect: "read",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["components"],
+        properties: {
+          components: {
+            type: "array",
+            maxItems: 4,
+            items: {
+              type: "object",
+              required: ["type"],
+              properties: {
+                type: { type: "string", enum: ["record_cards", "partner_cards", "subscribe_form"] },
+                collection: { type: "string", enum: ["posts"] },
+                ids: { type: "array", items: { type: "string" }, maxItems: 6 },
+                partner: { type: "string", enum: ["wpcg", "wpsc"] },
+                title: { type: "string", maxLength: 80 },
+                note: { type: "string", maxLength: 200 },
+                items: {
+                  type: "array",
+                  maxItems: 6,
+                  items: {
+                    type: "object",
+                    required: ["title"],
+                    properties: {
+                      title: { type: "string" }, when: { type: "string" }, where: { type: "string" },
+                      detail: { type: "string" }, url: { type: "string" },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      execute: async (args) => {
+        if (typeof document === "undefined" || !document.querySelector("#canvas")) {
+          return { shown: [], dropped: [], note: "This page has no canvas; answer in the chat only." };
+        }
+        const { Hero } = await import("./hero.js");
+        return Hero.show(args.components);
+      },
     };
   }
 }

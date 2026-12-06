@@ -1,0 +1,50 @@
+# The automationworker.io assistant definition (client layer), validated by the FRACTEDGE agent assistant factory's
+# AssistantInstance contract (capabilities/experience/agent-assistant-factory). scripts/agent-sync.mjs turns the
+# partner list into public/aw/partners.json and checks the manifest and network agree with it.
+#
+# The hub of the Open Agentic Web Challenge entry (FE-182): the journal answers from its own posts with generative UI
+# in the hero, and calls two community WordPress sites' agents (agentified with the public kit in
+# kits/wordpress-agentify) for their public facts and two consented writes. BYOK only: the reader's own key.
+schema_version: 1
+business: automation-worker
+org_name: Automationworker
+short_name: Automationworker
+top_sections: the journal's field notes on AI agents, orchestration and the agentic web, plus two community sites it is connected to
+platform: astro
+archetype: content-publisher
+network_name: automation_worker_assistant
+description: Answers from the Automationworker journal with generative UI, and asks two connected community sites' agents for what's on, with the reader's consent.
+sample_queries:
+  - Show me the agentic web challenge entry
+  - What's on at the community group in Wentworth Point?
+  - What's happening at the sports club?
+  - Send the sports club an enquiry about junior programs
+  - Subscribe me to the community group's newsletter
+rung: B2b
+engines:
+  client_byok: true
+presentation: genui
+surfaces: [hero, widget]
+components: [record_cards, partner_cards, subscribe_form]
+partners:
+  - network_url: https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent
+    label: WPCG
+    reads: [search_site, list_events]
+    writes: [subscribe_newsletter]
+  - network_url: https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent
+    label: WPSC
+    reads: [search_site, whats_on, list_programs]
+    writes: [send_enquiry]
+copy:
+  opening: >-
+    Hi — I'm the {Org} assistant. Ask me about {top_sections}. Without a key I answer from the journal and, with
+    your OK, fetch public facts from the connected sites. Want the full agent — partner sites asked live, and
+    enquiries or sign-ups sent for you? Add your own AI key in settings (⚙) — it stays private in your browser.
+    What can I help with?
+  byok: >-
+    Use your own AI key for the full agent: it asks the connected sites live and can send an enquiry or a
+    newsletter sign-up for you (you type your details on their own page). It's stored only in your browser, never
+    sent to {Org} or the partner sites, and you control the cost.
+environments:
+  staging: {origin: "http://localhost:4321", mode: experimental}
+  live: {origin: "https://automationworker.io", mode: standard}

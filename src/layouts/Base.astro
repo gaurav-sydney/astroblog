@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/assistant.css';
 import { SITE } from '../config';
 import Seo from '../components/Seo.astro';
 import type { PostMeta } from '../lib/seo';
@@ -8,7 +9,7 @@ interface Props {
   image?: string; noindex?: boolean; post?: Omit<PostMeta, 'url' | 'image'>;
 }
 const { title, description = SITE.tagline, type = 'website', image, noindex, post } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}`;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Make work think for itself`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <!doctype html>
@@ -19,40 +20,76 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <Seo title={fullTitle} description={description} type={type} image={image} noindex={noindex} post={post} />
-  <meta name="theme-color" content="#15171C" />
+  <meta name="theme-color" content="#0D1420" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/aw/components.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <header class="site dark">
+  <a class="skip sr" href="#main">Skip to content</a>
+  <header class="site">
     <div class="wrap bar">
-      <a class="brand" href="/"><span class="dot" aria-hidden="true"></span>Automation Worker</a>
-      <nav>
-        <a href="/" aria-current={path === '/' ? 'page' : undefined}>Writing</a>
-        <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
-        <a href="/#assistant">Ask</a>
-        <a href="/#subscribe" class="sub">Subscribe</a>
+      <a class="brand" href="/" aria-label="Automationworker, home">
+        <img src="/brand/aw-mark.svg" alt="" width="44" height="24" />
+        <span>Automationworker</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="/#journal" class="mono">Journal</a>
+        <a href="/#connected" class="mono">Agentic web</a>
+        <a href="/about" class="mono" aria-current={path === '/about' ? 'page' : undefined}>About</a>
+        <button type="button" class="ask-open" data-open-conversation aria-controls="aw-drawer" aria-expanded="false">
+          <span aria-hidden="true">✦</span> Ask
+        </button>
       </nav>
     </div>
   </header>
-  <main><slot /></main>
+  <main id="main"><slot /></main>
   <footer class="site dark">
     <div class="wrap foot">
-      <span class="mono">© {new Date().getFullYear()} Automation Worker · by {SITE.author}</span>
-      <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div>
+        <img src="/brand/aw-mark-mint.svg" alt="" width="44" height="24" />
+        <p class="mono tag">Make work think for itself.</p>
+      </div>
+      <p class="fine">An independent engineering journal by {SITE.author}. Agent-ready: this site publishes an <a href="/agent-manifest.json">agent manifest</a> on the Open Agentic Web, and other agent sites can call its network.</p>
+      <a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
   </footer>
+
+  <aside id="aw-drawer" class="drawer" aria-label="Conversation with the Automationworker assistant" hidden>
+    <div class="drawer-head">
+      <div>
+        <p class="eyebrow">Conversation</p>
+        <p id="assistant-status" role="status">The assistant starts when you ask.</p>
+      </div>
+      <button type="button" class="drawer-close" data-close-conversation aria-label="Close the conversation">✕</button>
+    </div>
+    <div id="agent-app">
+      <div data-ns-slot="header"></div>
+      <div class="assistant-panels">
+        <div data-ns-slot="chat"></div>
+        <div data-ns-slot="agents"></div>
+      </div>
+      <div data-ns-slot="settings"></div>
+    </div>
+  </aside>
+  <script is:inline type="module" src="/site.js"></script>
 </body>
 </html>
 <style>
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
-  .brand { font: 700 18px/1 var(--display); color: var(--paper) !important; text-decoration: none; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
-  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--teal); box-shadow: 14px 0 0 -3px var(--orange); margin-right: 12px; }
-  nav { display: flex; gap: 22px; font: 500 14px/1 var(--display); }
-  nav a { color: var(--paper) !important; opacity: .75; text-decoration: none; }
-  nav a:hover, nav a[aria-current=page] { opacity: 1; }
-  nav .sub { color: var(--teal) !important; opacity: 1; }
-  .foot { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; font-size: 13px; opacity: .8; }
+  header.site { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 19px/1 var(--display); letter-spacing: -.02em; }
+  .brand img { height: 22px; width: auto; }
+  nav { display: flex; align-items: center; gap: 22px; }
+  nav a { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); text-decoration: none; opacity: .8; }
+  nav a:hover, nav a[aria-current=page] { opacity: 1; color: var(--teal-ink); }
+  .ask-open { font: 700 14px/1 var(--display); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--teal-ink); background: var(--teal-ink); color: var(--white); cursor: pointer; }
+  .ask-open:hover { background: var(--ink); border-color: var(--ink); }
+  .foot { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: start; padding-top: 40px; padding-bottom: 40px; font-size: 14px; }
+  .foot .tag { color: var(--mint); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 10px 0 0; }
+  .foot .fine { margin: 0; color: #94A3B8; max-width: 560px; }
+  .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--white); z-index: 100; }
+  @media (max-width: 760px) { nav { gap: 14px; } nav a.mono { display: none; } .brand { font-size: 17px; } .foot { grid-template-columns: 1fr; } }
 </style>

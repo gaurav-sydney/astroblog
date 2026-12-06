@@ -1,33 +1,38 @@
 {
-  "$comment": "The Automation Worker brand, as signed off on the Claude Design canvas. A brand refresh changes this file first; the brand gate (tests/gates/brand.test.mjs) then checks src/styles/global.css matches it and the colours still pass contrast. Colours used outside the token set must be declared under supporting; a contrast pair with a waiver warns instead of failing.",
+  "$comment": "The Automation Worker brand, from AutomationWorker Brand Guide v1.0 (19 Nov 2026), applied 6 Dec 2026. A brand refresh changes this file first; the brand gate (tests/gates/brand.test.mjs) then checks src/styles/global.css matches it and the colours still pass contrast. Colours used outside the token set must be declared under supporting.",
   "colors": {
-    "charcoal": "#15171C",
-    "charcoal-2": "#1E2128",
-    "paper": "#F5F3EE",
-    "paper-2": "#EAE7DF",
-    "teal": "#10B5A6",
-    "teal-ink": "#0A766D",
-    "orange": "#EA6B2E",
-    "muted": "#5B5F68",
-    "line": "#D9D5CB"
+    "charcoal": "#111827",
+    "slate": "#1E293B",
+    "night": "#0D1420",
+    "ink": "#172532",
+    "paper": "#F8FAFC",
+    "white": "#FFFFFF",
+    "paper-2": "#E8F1EF",
+    "line": "#D8E1E8",
+    "teal": "#0D9488",
+    "teal-ink": "#0F766E",
+    "mint": "#5EEAD4",
+    "amber": "#F59E0B",
+    "muted": "#475569",
+    "mist": "#F1F5F9"
   },
   "fonts": {
-    "display": "Space Grotesk",
-    "body": "Inter",
-    "mono": "JetBrains Mono"
+    "display": "Manrope",
+    "body": "Manrope",
+    "mono": "IBM Plex Mono"
   },
   "contrast": [
     {
-      "fg": "charcoal",
+      "fg": "ink",
       "bg": "paper",
       "min": 4.5,
-      "use": "body text"
+      "use": "article body (guide: #172532 on #F8FAFC)"
     },
     {
-      "fg": "paper",
-      "bg": "charcoal",
+      "fg": "ink",
+      "bg": "white",
       "min": 4.5,
-      "use": "text on dark header and user bubbles"
+      "use": "body on cards"
     },
     {
       "fg": "muted",
@@ -37,31 +42,52 @@
     },
     {
       "fg": "teal-ink",
-      "bg": "paper",
+      "bg": "white",
       "min": 4.5,
-      "use": "links on paper",
-      "note": "Was #0B7F75 (4.40). Darkened to #0A766D (4.95) on 23 Nov 2026 (FE-129 OQ-2); the waiver is gone, so the gate fails below 4.5."
+      "use": "links and actions on white (guide: #0F766E)"
     },
     {
-      "fg": "teal",
-      "bg": "charcoal",
-      "min": 3,
-      "use": "accents and focus on dark"
+      "fg": "teal-ink",
+      "bg": "paper",
+      "min": 4.5,
+      "use": "links on paper"
+    },
+    {
+      "fg": "white",
+      "bg": "teal-ink",
+      "min": 4.5,
+      "use": "label on primary buttons (never white on #0D9488: 3.74)"
+    },
+    {
+      "fg": "mist",
+      "bg": "night",
+      "min": 4.5,
+      "use": "body on the dark interface (guide: #F1F5F9 on #0D1420)"
+    },
+    {
+      "fg": "mint",
+      "bg": "night",
+      "min": 4.5,
+      "use": "links and accents on dark (guide: #5EEAD4)"
     },
     {
       "fg": "charcoal",
-      "bg": "teal",
+      "bg": "mint",
       "min": 4.5,
-      "use": "label on teal buttons"
+      "use": "label on mint buttons on dark"
+    },
+    {
+      "fg": "ink",
+      "bg": "paper-2",
+      "min": 4.5,
+      "use": "text on soft panels and chips"
     }
   ],
   "supporting": {
-    "#FBFAF7": "chat panel and settings strip (paper, lighter)",
-    "#FFFFFF": "chat input, chips and panel surfaces",
-    "#EFEBE3": "assistant message bubbles",
-    "#B5441A": "deep orange accent (steering Send)",
-    "#F6B08C": "error badge text on charcoal",
-    "#7FE0D6": "live-model badge text on charcoal",
+    "#94A3B8": "muted text on the dark workbench (slate-400, 7.1 on night)",
+    "#334155": "dividers and step boxes on the dark workbench",
+    "#FEF3C7": "amber-soft background of 'not yet verified' callouts",
+    "#B42318": "error text on white",
     "#FAFBFC": "runtime dialog surface (upstream default kept)",
     "#FFFBEB": "runtime notice surface (upstream default kept)"
   }

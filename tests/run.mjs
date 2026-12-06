@@ -22,6 +22,7 @@ const GATE_FILES = {
   rendered: ["tests/gates/rendered.test.mjs"],
   chat: ["tests/gates/chat.test.mjs"],
   newsletter: ["tests/gates/newsletter.test.mjs"],
+  factory: ["tests/gates/factory.test.mjs"],
 };
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };

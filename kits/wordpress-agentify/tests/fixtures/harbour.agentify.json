@@ -1,0 +1,19 @@
+{
+  "site": {"name": "Harbour", "org": "Harbour Community Group", "slug": "harbour", "origin": "https://harbour.example"},
+  "network": {"name": "harbour_agent", "description": "Answers what is on in Harbour.", "sections": "events and news",
+    "sample_queries": ["What is on?"], "cannot": "take payments."},
+  "widget": false,
+  "index": {"pages": {"post_types": ["page"], "exclude": ["/cart"]}, "collections": []},
+  "reads": [
+    {"name": "search_site", "kind": "search", "description": "Search the website.", "use": "anything else", "callers": ["*"]},
+    {"name": "list_events", "kind": "list", "collections": ["events"], "upcoming": true, "date_field": "start",
+      "description": "List events.", "use": "what is on", "callers": ["*"]}
+  ],
+  "writes": [
+    {"name": "subscribe_newsletter", "effect": "write", "title": "Subscribe", "description": "Subscribe.",
+      "purpose": "Subscribe to the newsletter.", "ask": "subscribe to the newsletter", "confirm_label": "Subscribe",
+      "fields": [{"name": "email", "label": "Email", "type": "email", "required": true}],
+      "callers": ["https://notes.example"]}
+  ],
+  "test_tag": {"callers": ["https://notes.example"], "label": "TEST via a partner"}
+}
