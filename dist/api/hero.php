@@ -123,22 +123,23 @@ $raw = (string) file_get_contents('php://input');
 if (strlen($raw) > 600000) {
     reply(413, ['error' => 'The request is too large.']);
 }
-$in = json_decode($raw, true);
-if (!is_array($in) || !is_array($in['messages'] ?? null)) {
+// Decoded as objects, not arrays, so an empty JSON object (a tool with no parameters) stays {} when re-encoded.
+$in = json_decode($raw);
+if (!is_object($in) || !is_array($in->messages ?? null)) {
     reply(400, ['error' => 'Send messages.']);
 }
 // Only what the hero needs passes through; the model and the token ceiling are the site's.
 $out = [
     'model' => $config['model'],
-    'messages' => array_slice($in['messages'], -40),
-    'max_tokens' => min((int) ($in['max_tokens'] ?? $config['max_tokens']), (int) $config['max_tokens']),
+    'messages' => array_slice($in->messages, -40),
+    'max_tokens' => min((int) ($in->max_tokens ?? $config['max_tokens']), (int) $config['max_tokens']),
     'stream' => true,
     'stream_options' => ['include_usage' => true],
 ];
-if (!empty($in['tools']) && is_array($in['tools'])) {
-    $out['tools'] = array_slice($in['tools'], 0, 12);
-    if (isset($in['tool_choice'])) {
-        $out['tool_choice'] = $in['tool_choice'];
+if (!empty($in->tools) && is_array($in->tools)) {
+    $out['tools'] = array_slice($in->tools, 0, 12);
+    if (isset($in->tool_choice)) {
+        $out['tool_choice'] = $in->tool_choice;
     }
 }
 
@@ -179,7 +180,8 @@ $ok = curl_exec($ch);
 $status = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
 curl_close($ch);
 if (!$ok || $status >= 400) {
-    echo "data: " . json_encode(['error' => ['message' => "The site's AI engine could not reach its provider (HTTP $status)."]]) . "\n\n";
+    // On its own line: the provider's error body may not end with a newline.
+    echo "\n\ndata: " . json_encode(['error' => ['message' => "The site's AI engine could not use its provider (HTTP $status)."]]) . "\n\n";
 }
 counter("$stateDir/month-$month.json", function (array $d) use ($tokens) {
     $d['tokens'] = ($d['tokens'] ?? 0) + $tokens;

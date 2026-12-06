@@ -20,7 +20,7 @@
 .gh-engine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 2px 0 0; font-size: 0.875rem; color: var(--hero-muted); }
 .gh-engine-hint { color: var(--hero-faint); }
 .gh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
-.gh-stage { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 24px; margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--hero-line); scroll-margin-top: 80px; }
+.gh-stage { position: relative; display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); gap: 24px; margin-top: 28px; padding-top: 28px; border-top: 1px solid var(--hero-line); scroll-margin-top: 80px; }
 .gh-run { position: sticky; top: 88px; align-self: start; }
 .gh-run-q { color: var(--white); font-weight: 600; margin: 0 0 14px; line-height: 1.4; }
 .gh-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font: 0.82rem/1.45 var(--mono); color: var(--hero-text); }

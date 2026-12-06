@@ -106,6 +106,10 @@ async function complete(engine: Engine, messages: Message[], withTools: boolean,
     while ((nl = buffer.indexOf("\n")) >= 0) {
       const line = buffer.slice(0, nl).trim();
       buffer = buffer.slice(nl + 1);
+      if (line.startsWith("{") && line.includes('"error"')) {   // a provider's JSON error body, not an event
+        try { const j = JSON.parse(line); streamError = j.error?.message || JSON.stringify(j.error); } catch { /* not JSON */ }
+        continue;
+      }
       if (!line.startsWith("data:")) continue;
       const data = line.slice(5).trim();
       if (data === "[DONE]") continue;
