@@ -1,0 +1,48 @@
+{
+ "url": "http://localhost:4321/",
+ "at": "2026-12-06T12:02:34.995Z",
+ "results": [
+  {
+   "id": "k0",
+   "name": "the reader's key is set in the browser (provider from its prefix)",
+   "pass": true,
+   "detail": "Your AI key is connected. Ask anything — the journal, or the connected community sites."
+  },
+  {
+   "id": "k1",
+   "name": "agent asks the community group's agent after the runtime's consent card; partner cards on the page",
+   "pass": true,
+   "detail": "card: 🔗 Contact WPCG (Wentworth Point Community Group) on your behalf? darkorchid-swallow-433462.hostinge | answer: According to the Wentworth Point Community Group (WPCG) site, there are currently no upcoming events listed. The most recent events included | cards: VIA WPCG AGENT darkorchid-swallow-433462.hostingersite.com Recent WPCG Events WPSC Launch Day 24 Oct 2026 · Wentworth Po"
+  },
+  {
+   "id": "k2",
+   "name": "agent asks the sports club's agent; partner cards",
+   "pass": true,
+   "detail": "answer: Here's a snapshot of what's on at the Wentworth Point Sports Club:\n\n📰 Latest News - Social 5-a-side football – Men's and Mixed competitions are open for Summer | cards: VIA WPSC AGENT staging.wentworthpointsportsclub.com.au Wentworth Point Sports Club More ways to play: social 5-a-side fo"
+  },
+  {
+   "id": "k3",
+   "name": "journal question -> post cards from the agent",
+   "pass": true,
+   "detail": "FROM THE JOURNAL ISSUE 005 What MCP is, and why it matters to small teams PUBLISHED 28 Oct 2026 TOPICS mcp · agents · tooling The Model Context Protocol gives A"
+  },
+  {
+   "id": "k4",
+   "name": "out of scope -> says it cannot, no partner contact",
+   "pass": true,
+   "detail": "That's not something I'm able to do — this site is a journal about AI agents and automation, and has no booking tools.\n\nFor restaurant reservations, you'd need "
+  },
+  {
+   "id": "k5",
+   "name": "newsletter sign-up at the community group: its window, then a reference in the chat",
+   "pass": true,
+   "detail": "window: Subscribe to the WPCG newsletter The assistant on localhost:4321 asked WPCG to do this for you. Type | chat tail: sign-up form was opened on their site. Your reference is AG-99EDDC. If you don't receive a confirmation email, or have any questions, head over to the WPCG website directly. Keep an eye on your inbox!"
+  },
+  {
+   "id": "k9",
+   "name": "key run: no page errors; the model was called",
+   "pass": true,
+   "detail": "errors: none; model calls 18 (200)"
+  }
+ ]
+}
