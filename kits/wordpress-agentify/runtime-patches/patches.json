@@ -27,7 +27,14 @@
       "file": "ui.js",
       "why": "An empty answer with no widgets removed the bubble and left the visitor with nothing.",
       "find": "      if (!clean) currentBot.remove();\n",
-      "replace": "      if (!clean) currentBot.remove();\n      if (!clean && !result.presentation) addBubble(msgs, \"bot\", \"⚠️ The model returned an empty answer. Try again, or choose another model in ⚙ AI model settings.\"); // runtime patch empty-answer-notice\n"
+      "replace": "      if (!clean) currentBot.remove();\n      if (!clean && !result.presentation) addBubble(msgs, \"bot\", \"\u26a0\ufe0f The model returned an empty answer. Try again, or choose another model in \u2699 AI model settings.\"); // runtime patch empty-answer-notice\n"
+    },
+    {
+      "id": "action-window-prompt-getter",
+      "file": "action-transport.js",
+      "why": "A page with two surfaces (a chat and a generative hero) needs to show a partner's Open button on the surface that asked, then give the chat its prompt back.",
+      "find": "export function setActionWindowPrompt(prompt) { actionWindowPrompt = prompt; }\n",
+      "replace": "export function setActionWindowPrompt(prompt) { actionWindowPrompt = prompt; }\nexport function getActionWindowPrompt() { return actionWindowPrompt; } // runtime patch action-window-prompt-getter\n"
     }
   ]
 }

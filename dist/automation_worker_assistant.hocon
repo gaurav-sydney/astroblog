@@ -45,7 +45,7 @@
 
     "commondefs": {
         "replacement_strings": {
-            "site_name": "Automationworker",
+            "site_name": "AutomationWorker",
 
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.
@@ -113,7 +113,6 @@ How to work:
 - Sports club news, results, programs, training, venue hire, roles, or an enquiry to the club: ask wp_content_plugins_agentify_agent_wpsc_club_agent.
 - Partner sign-up or enquiry: do it by calling that partner, e.g. "The visitor wants to subscribe to your newsletter", with no personal details. Its own window opens for the reader's details; never ask for them here.
 {partner_rules}
-- Then call website_show once: record_cards (collection "posts", post ids used), partner_cards (partner "wpcg" or "wpsc", items {title, when, where, detail, url} copied from its answer) or subscribe_form (this journal's newsletter). Cards show on the page; answer in 2-3 sentences.
 {cruse_rules}
 """,
             # Partner sites: each partner's exact network URL, as in link_labels.

@@ -1,5 +1,5 @@
 {
-  "brand": "Automationworker Assistant",
+  "brand": "AutomationWorker Assistant",
   "networks": [
     {
       "name": "automation_worker_assistant",
@@ -77,8 +77,7 @@
       "list_posts",
       "read_post",
       "search_posts",
-      "subscribe",
-      "show"
+      "subscribe"
     ]
   }
 }

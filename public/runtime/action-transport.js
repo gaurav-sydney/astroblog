@@ -57,6 +57,7 @@ export function reviewActions(items, title = "Review actions") {
 // partner. The prompt must call window.open in the visitor's click and resolve with it.
 let actionWindowPrompt = null;
 export function setActionWindowPrompt(prompt) { actionWindowPrompt = prompt; }
+export function getActionWindowPrompt() { return actionWindowPrompt; } // runtime patch action-window-prompt-getter
 
 function openActionWindow(url, signal, brand) {
   if (actionWindowPrompt) return actionWindowPrompt({ url, origin: new URL(url).origin, brand, signal });

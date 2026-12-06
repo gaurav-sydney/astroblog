@@ -9,7 +9,7 @@ interface Props {
   image?: string; noindex?: boolean; post?: Omit<PostMeta, 'url' | 'image'>;
 }
 const { title, description = SITE.tagline, type = 'website', image, noindex, post } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · Make work think for itself`;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · From manual work to autonomous work`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 <!doctype html>
@@ -21,27 +21,25 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <meta name="description" content={description} />
   <Seo title={fullTitle} description={description} type={type} image={image} noindex={noindex} post={post} />
   <meta name="theme-color" content="#0D1420" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="/aw/components.css" />
+  <link rel="icon" href="/branding/favicon/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/branding/favicon/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/branding/favicon/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
 </head>
 <body>
   <a class="skip sr" href="#main">Skip to content</a>
   <header class="site">
     <div class="wrap bar">
-      <a class="brand" href="/" aria-label="Automationworker, home">
-        <img src="/brand/aw-mark.svg" alt="" width="44" height="24" />
-        <span>Automationworker</span>
+      <a class="brand" href="/" aria-label="AutomationWorker, home">
+        <img src="/branding/logos/logo-primary-light-transparent.png" srcset="/branding/logos/logo-primary-light-transparent-2x.png 2x" alt="AutomationWorker" width="205" height="24" />
       </a>
       <nav aria-label="Main">
-        <a href="/#journal" class="mono">Journal</a>
-        <a href="/#connected" class="mono">Agentic web</a>
-        <a href="/about" class="mono" aria-current={path === '/about' ? 'page' : undefined}>About</a>
-        <button type="button" class="ask-open" data-open-conversation aria-controls="aw-drawer" aria-expanded="false">
-          <span aria-hidden="true">✦</span> Ask
-        </button>
+        <a href="/#journal">Journal</a>
+        <a href="/#connected">Agentic web</a>
+        <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
+        <button type="button" class="ask-open" data-open-conversation aria-controls="aw-drawer" aria-expanded="false">Chat</button>
       </nav>
     </div>
   </header>
@@ -49,18 +47,18 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <footer class="site dark">
     <div class="wrap foot">
       <div>
-        <img src="/brand/aw-mark-mint.svg" alt="" width="44" height="24" />
-        <p class="mono tag">Make work think for itself.</p>
+        <img src="/branding/logos/logo-mono-white-transparent.png" alt="AutomationWorker" width="180" height="21" />
+        <p class="tag">From manual work to autonomous work.</p>
       </div>
       <p class="fine">An independent engineering journal by {SITE.author}. Agent-ready: this site publishes an <a href="/agent-manifest.json">agent manifest</a> on the Open Agentic Web, and other agent sites can call its network.</p>
       <a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
     </div>
   </footer>
 
-  <aside id="aw-drawer" class="drawer" aria-label="Conversation with the Automationworker assistant" hidden>
+  <aside id="aw-drawer" class="drawer" aria-label="Chat with the AutomationWorker assistant" hidden>
     <div class="drawer-head">
       <div>
-        <p class="eyebrow">Conversation</p>
+        <p class="drawer-title">Chat with AutomationWorker</p>
         <p id="assistant-status" role="status">The assistant starts when you ask.</p>
       </div>
       <button type="button" class="drawer-close" data-close-conversation aria-label="Close the conversation">✕</button>
@@ -80,16 +78,16 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 <style>
   header.site { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; }
-  .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 19px/1 var(--display); letter-spacing: -.02em; }
-  .brand img { height: 22px; width: auto; }
+  .brand { display: flex; align-items: center; text-decoration: none; }
+  .brand img { height: 24px; width: auto; }
   nav { display: flex; align-items: center; gap: 22px; }
-  nav a { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); text-decoration: none; opacity: .8; }
+  nav a { font-size: 0.95rem; font-weight: 500; color: var(--ink); text-decoration: none; opacity: .8; }
   nav a:hover, nav a[aria-current=page] { opacity: 1; color: var(--teal-ink); }
   .ask-open { font: 700 14px/1 var(--display); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--teal-ink); background: var(--teal-ink); color: var(--white); cursor: pointer; }
   .ask-open:hover { background: var(--ink); border-color: var(--ink); }
   .foot { display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: start; padding-top: 40px; padding-bottom: 40px; font-size: 14px; }
-  .foot .tag { color: var(--mint); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 10px 0 0; }
+  .foot .tag { color: var(--mint); font-size: 0.9rem; margin: 12px 0 0; }
   .foot .fine { margin: 0; color: #94A3B8; max-width: 560px; }
   .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--white); z-index: 100; }
-  @media (max-width: 760px) { nav { gap: 14px; } nav a.mono { display: none; } .brand { font-size: 17px; } .foot { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { nav { gap: 14px; } nav a { display: none; } .brand img { height: 20px; } .foot { grid-template-columns: 1fr; } }
 </style>

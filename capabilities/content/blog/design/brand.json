@@ -1,5 +1,5 @@
 {
-  "$comment": "The Automation Worker brand, from AutomationWorker Brand Guide v1.0 (19 Nov 2026), applied 6 Dec 2026. A brand refresh changes this file first; the brand gate (tests/gates/brand.test.mjs) then checks src/styles/global.css matches it and the colours still pass contrast. Colours used outside the token set must be declared under supporting.",
+  "$comment": "The Automation Worker brand, from AutomationWorker Brand Guide v1.0 (19 Nov 2026) and the approved Concept 4 logo kit (public/branding, 6 Dec 2026: Inter as the primary typeface). A brand refresh changes this file first; the brand gate (tests/gates/brand.test.mjs) then checks src/styles/global.css matches it and the colours still pass contrast. Colours used outside the token set must be declared under supporting.",
   "colors": {
     "charcoal": "#111827",
     "slate": "#1E293B",
@@ -14,11 +14,12 @@
     "mint": "#5EEAD4",
     "amber": "#F59E0B",
     "muted": "#475569",
-    "mist": "#F1F5F9"
+    "mist": "#F1F5F9",
+    "sky": "#38BDF8"
   },
   "fonts": {
-    "display": "Manrope",
-    "body": "Manrope",
+    "display": "Inter",
+    "body": "Inter",
     "mono": "IBM Plex Mono"
   },
   "contrast": [

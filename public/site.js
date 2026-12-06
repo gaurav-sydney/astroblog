@@ -493,8 +493,5 @@ export class AssistantMount {
 
 // Boot only in a browser. Node tests import this file to check the dialog's words.
 if (typeof window !== "undefined") {
-  if (document.querySelector("#hero")) {
-    import("./hero.js").then(({ Hero }) => Hero.start(AssistantMount)).catch((error) => console.error("Hero failed", error));
-  }
   await AssistantMount.start();
 }

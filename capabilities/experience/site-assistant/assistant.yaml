@@ -4,16 +4,17 @@
 #
 # The hub of the Open Agentic Web Challenge entry (FE-182): the journal answers from its own posts with generative UI
 # in the hero, and calls two community WordPress sites' agents (agentified with the public kit in
-# kits/wordpress-agentify) for their public facts and two consented writes. BYOK only: the reader's own key.
+# kits/wordpress-agentify) for their public facts and two consented writes. The reader's own key first; the site's
+# capped server engine while it is switched on; rules without a model.
 schema_version: 1
 business: automation-worker
-org_name: Automationworker
-short_name: Automationworker
+org_name: AutomationWorker
+short_name: AutomationWorker
 top_sections: the journal's field notes on AI agents, orchestration and the agentic web, plus two community sites it is connected to
 platform: astro
 archetype: content-publisher
 network_name: automation_worker_assistant
-description: Answers from the Automationworker journal with generative UI, and asks two connected community sites' agents for what's on, with the reader's consent.
+description: Answers from the AutomationWorker journal with generative UI, and asks two connected community sites' agents for what's on, with the reader's consent.
 sample_queries:
   - Show me the agentic web challenge entry
   - What's on at the community group in Wentworth Point?
@@ -23,9 +24,19 @@ sample_queries:
 rung: B2b
 engines:
   client_byok: true
+  # The capped server engine (public/api/hero.php): on for testing and the challenge window only; its switch, end date
+  # and limits are in ~/fx-config/aw-hero.json on the host, outside the web root.
+  server:
+    enabled: true
+    provider: anthropic
+    model: claude-haiku-5-5
+    key_ref: secret://automation-worker/live/anthropic
+    monthly_budget_usd: 25
+    rate_per_ip_per_hour: 20
+    max_tokens: 4000
 presentation: genui
 surfaces: [hero, widget]
-components: [record_cards, partner_cards, subscribe_form]
+components: []   # the hero renders OpenUI's intelligent-ui library (pinned in package.json), not agent-widget cards
 partners:
   - network_url: https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent
     label: WPCG

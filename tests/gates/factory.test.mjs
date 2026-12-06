@@ -1,22 +1,20 @@
 // Gate "factory": the assistant is built from the FRACTEDGE agent assistant factory, not by hand (FE-182).
-// The vendored component library matches the hashes in public/aw/AGENT-WIDGET.lock, and the hub's public partner
-// list, copy, manifest and network agree with its definition (capabilities/experience/site-assistant/assistant.yaml).
+// The generative hero uses pinned OpenUI packages and a current prompt, and the hub's public partner list, copy,
+// manifest and network agree with its definition (capabilities/experience/site-assistant/assistant.yaml).
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { ROOT } from "../lib/config.mjs";
 
-test("the vendored agent-widget library matches AGENT-WIDGET.lock", () => {
-  const lock = readFileSync(join(ROOT, "public/aw/AGENT-WIDGET.lock"), "utf8");
-  const pins = [...lock.matchAll(/^\s+([0-9a-f]{64})\s+(\S+)$/gm)];
-  assert.ok(pins.length >= 2, "the lock lists the library's files");
-  for (const [, sha, file] of pins) {
-    const actual = createHash("sha256").update(readFileSync(join(ROOT, "public/aw", file))).digest("hex");
-    assert.equal(actual, sha, `public/aw/${file} drifted from the factory's library: re-vendor it, never edit it here`);
+test("the generative hero renders with pinned OpenUI packages, and its prompt is current", () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
+  for (const name of ["@openuidev/react-lang", "@openuidev/lang-core", "@openuidev/intelligent-ui-library"]) {
+    assert.match(pkg.dependencies[name] || "", /^\d+\.\d+\.\d+$/, `${name} is pinned to an exact version`);
   }
+  const out = execFileSync("node", [join(ROOT, "scripts/hero-prompt.mjs"), "--check"], { encoding: "utf8" });
+  assert.match(out, /hero prompt current/);
 });
 
 test("the partners, copy, manifest and network agree with assistant.yaml", () => {
