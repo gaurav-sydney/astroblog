@@ -99,10 +99,19 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
       else if (e.type === "fallback") setNotes((n) => [...n, { text: `${e.from === "byok" ? "Your AI provider" : "The site's engine"} couldn't answer (${e.reason}). Answered ${e.to === "server" ? "with the site's engine" : "without a model"} instead.` }]);
       else if (e.type === "error") setNotes((n) => [...n, { text: "This question couldn't be answered just now.", detail: e.message }]);
     }, controller.signal);
+    if (abort.current !== controller) return;   // a newer question, or Stop, took over
     setStreaming(false);
     setAttention(null);
     history.current = [...history.current, { question: q, answer: lastPage.current }].slice(-3);
   }, []);
+
+  const stop = () => {
+    abort.current?.abort();
+    abort.current = null;
+    setStreaming(false);
+    setAttention(null);
+    setNotes((n) => [...n, { text: "Stopped. Nothing more is sent from this page for that question." }]);
+  };
 
   const onAction = useCallback((event: any) => {
     const type = String(event?.type || "");
@@ -157,6 +166,7 @@ export default function GenerativeHero({ chips }: { chips: string[] }) {
               {steps.map((s) => <li key={s.id} className={`gh-step ${s.state}`} title={s.detail || ""}>{s.label}</li>)}
               {streaming && <li className="gh-step running">{page ? "Composing the page" : "Thinking"}</li>}
             </ol>
+            {streaming && <button type="button" className="gh-stop" onClick={stop}>Stop</button>}
             {notes.map((n, i) => (
               <div key={i} className="gh-note">{n.text}{n.detail && <details><summary>Details</summary><code>{n.detail.slice(0, 300)}</code></details>}</div>
             ))}
