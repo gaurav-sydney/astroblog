@@ -25,3 +25,13 @@ Feature: Hardened, self-verifying delivery of automationworker.io
     When a post is published
     Then exactly one broadcast is sent to the confirmed Brevo list
     And re-running the flow for the same post sends no further broadcast
+
+  # AC-M4
+  Scenario: a post reads like a blog and cross-links resolve
+    Given the reading-experience components are in place
+    When a non-draft post is built
+    Then the post page shows a breadcrumb, previous/next by date, up to 3 related posts and a reading time
+    And a tag index, per-tag pages and a year archive list exactly the non-draft posts
+    And a post with references renders a References block of external links and a post without one renders no block
+    And internal post-to-post links resolve and every post page carries a BreadcrumbList matching its breadcrumb
+    And a fenced code block renders highlighted with a working copy control, and a missing inline image falls back to a placeholder
