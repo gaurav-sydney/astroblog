@@ -107,6 +107,12 @@ Test the hero in a real browser (no key, the reader's key, writes; the key file 
     AW_KEY_FILE=<key file> FX_TEST_EMAIL=<test inbox> CHROME_LIBS=<dir> \
       node capabilities/experience/site-assistant/tests/live/hero_acceptance.cjs <site url> <out dir> [--writes]
 
+A reply from the model that is not a drawable page (prose, or nothing) gets one corrective round, then falls back to
+the next engine, so the hero never shows a blank page. `hero_recovery.cjs` proves that with a scripted provider (no key,
+no network):
+
+    CHROME_LIBS=<dir> node capabilities/experience/site-assistant/tests/live/hero_recovery.cjs <site url>
+
 ## Deploying over SSH (until the API deploy is set up)
 
 - Sync with `rsync -a --checksum --delete --filter='P /_astro/**'`. Release files all carry the same 1980 date, so a

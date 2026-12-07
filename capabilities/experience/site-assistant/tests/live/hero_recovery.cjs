@@ -7,7 +7,7 @@ const { chromium } = require("playwright-core");
 const fs = require("fs");
 const [url, out] = process.argv.slice(2);
 if (out) fs.mkdirSync(out, { recursive: true });
-const FAKE_KEY = "sk-ant-test-recovery-0000";
+const FAKE_KEY = "scripted-provider-test-key";   // not a real key: the provider URL is set explicitly
 const PAGE = 'root = Col([title, intro])\ntitle = Title("Scripted page", "xl")\nintro = Text("Composed by the scripted model after a correction.", "md")';
 const PROSE = "## Orchestration\n\nThe journal discusses orchestration in its posts about n8n and Windmill.";
 const sse = (text) => [
