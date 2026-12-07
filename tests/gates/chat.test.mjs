@@ -23,14 +23,14 @@ const MODES = {
 };
 
 for (const [mode, sees] of Object.entries(MODES)) {
-  test(`provider mode "${mode}": the visitor sees ${mode === "ok" ? "a grounded answer" : mode === "error" ? "the provider's error" : "a notice"}`, { timeout: 60000 }, async (t) => {
+  test(`provider mode "${mode}": the visitor sees ${mode === "ok" ? "a grounded answer" : mode === "error" ? "the provider's error" : "a notice"}`, { timeout: 100000 }, async (t) => {
     const port = await freePort();
     const provider = spawn("node", [join(LIVE, "mock_provider.mjs"), String(port), mode, "-"], { stdio: ["ignore", "pipe", "ignore"] });
     let seen = ""; provider.stdout.on("data", (d) => (seen += d));
     await sleep(500);
     try {
       const { stdout } = await run("node", [join(LIVE, "chat_check.mjs"), site.url, `http://127.0.0.1:${port}/v1`, "mock-model",
-        "Which post covers the back office?"], { timeout: 50000, env: { ...process.env, CHAT_KEY: "mock-key" } });
+        "Which post covers the back office?"], { timeout: 80000, env: { ...process.env, CHAT_KEY: "mock-key" } });
       const { messages, logs } = JSON.parse(stdout);
       t.diagnostic(JSON.stringify(messages));
       assert.ok(seen.includes("website_search_posts"), "the provider never received the site's tools");

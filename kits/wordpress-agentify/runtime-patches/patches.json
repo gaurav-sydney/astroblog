@@ -1,0 +1,40 @@
+{
+  "$comment": "Small fixes applied to the agentic-web reference runtime (cognizant-ai-labs/agentic-web, skills/agentify-website/runtime) at the commit the build pins. Each find must occur exactly once, so a runtime update that moves the code fails the build instead of silently skipping a fix. Offered upstream; drop a patch once upstream has it.",
+  "patches": [
+    {
+      "id": "stream-error-visible",
+      "file": "llm.js",
+      "why": "Some routers (OpenRouter rate limits, for one) send an error inside an HTTP 200 stream. Without this the turn ends with no text and the visitor sees nothing.",
+      "find": "    let model = null;\n",
+      "replace": "    let model = null;\n    let streamError = null; // runtime patch stream-error-visible\n"
+    },
+    {
+      "id": "stream-error-visible-capture",
+      "file": "llm.js",
+      "why": "Keep the error the stream reports.",
+      "find": "      if (json.model) model = json.model;\n",
+      "replace": "      if (json.error) streamError = json.error; // runtime patch stream-error-visible\n      if (json.model) model = json.model;\n"
+    },
+    {
+      "id": "stream-error-visible-throw",
+      "file": "llm.js",
+      "why": "Raise it when the stream carried nothing else, so the chat shows the provider's own words.",
+      "find": "    return { content, toolCalls: toolCalls.filter(Boolean), finishReason, usage, model };\n",
+      "replace": "    if (streamError && !content && !toolCalls.some(Boolean)) { // runtime patch stream-error-visible\n      const detail = typeof streamError === \"string\" ? streamError : (streamError.message || JSON.stringify(streamError));\n      throw new Error(`LLM error from the provider: ${detail}${streamError.code ? ` (code ${streamError.code})` : \"\"}`);\n    }\n    return { content, toolCalls: toolCalls.filter(Boolean), finishReason, usage, model };\n"
+    },
+    {
+      "id": "empty-answer-notice",
+      "file": "ui.js",
+      "why": "An empty answer with no widgets removed the bubble and left the visitor with nothing.",
+      "find": "      if (!clean) currentBot.remove();\n",
+      "replace": "      if (!clean) currentBot.remove();\n      if (!clean && !result.presentation) addBubble(msgs, \"bot\", \"\u26a0\ufe0f The model returned an empty answer. Try again, or choose another model in \u2699 AI model settings.\"); // runtime patch empty-answer-notice\n"
+    },
+    {
+      "id": "action-window-prompt-getter",
+      "file": "action-transport.js",
+      "why": "A page with two surfaces (a chat and a generative hero) needs to show a partner's Open button on the surface that asked, then give the chat its prompt back.",
+      "find": "export function setActionWindowPrompt(prompt) { actionWindowPrompt = prompt; }\n",
+      "replace": "export function setActionWindowPrompt(prompt) { actionWindowPrompt = prompt; }\nexport function getActionWindowPrompt() { return actionWindowPrompt; } // runtime patch action-window-prompt-getter\n"
+    }
+  ]
+}

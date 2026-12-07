@@ -74,6 +74,7 @@ class SiteActions {
       execute: (args) => App.page.subscribe(args.email),
     };
   }
+
 }
 
 export const registerActions = SiteActions.registerActions;

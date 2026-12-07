@@ -10,9 +10,16 @@
     "verify": "node tests/run.mjs"
   },
   "dependencies": {
+    "@astrojs/react": "7.1.9",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.6",
-    "astro": "^5.7.0"
+    "@openuidev/intelligent-ui-library": "0.0.4",
+    "@openuidev/lang-core": "1.2.1",
+    "@openuidev/react-lang": "1.2.1",
+    "astro": "^5.7.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "yaml": "2.6.1"

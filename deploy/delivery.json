@@ -94,14 +94,17 @@
         "capabilities/experience/",
         "astro.config.mjs",
         "package.json",
-        "package-lock.json"
+        "package-lock.json",
+        "kits/",
+        "scripts/agent-sync.mjs"
       ],
       "gates": [
         "content",
         "seo",
         "brand",
         "rendered",
-        "chat"
+        "chat",
+        "factory"
       ]
     },
     {
@@ -128,7 +131,8 @@
         "seo",
         "brand",
         "rendered",
-        "chat"
+        "chat",
+        "factory"
       ]
     }
   ],
@@ -143,6 +147,7 @@
     "rendered": "the built site in headless Chromium at each viewport: the assistant boots, no sideways scroll, a real read; screenshots",
     "chat": "a full chat turn against the mock provider in ok, error and empty modes: an answer, a visible error, a notice; never a blank",
     "newsletter": "the n8n workflow files answer their fixtures on the Brevo twin",
-    "live": "after deploy: MIME and cache headers, the live files (including the sitemap, RSS and robots.txt) equal dist/, and the rendered check against the live site"
+    "live": "after deploy: MIME and cache headers, the live files (including the sitemap, RSS and robots.txt) equal dist/, and the rendered check against the live site",
+    "factory": "the assistant is built from the FRACTEDGE agent assistant factory: vendored components match AGENT-WIDGET.lock, the hub's partners, copy, manifest and network agree with assistant.yaml, and the WordPress agentification kit's tests pass"
   }
 }

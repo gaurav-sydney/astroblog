@@ -9,7 +9,7 @@ Makes automationworker.io discoverable and share-ready, and keeps that coherent 
 | Sitemap | `@astrojs/sitemap` in `astro.config.mjs` | `sitemap-index.xml` and `sitemap-0.xml`; `.htaccess` 301-redirects `/sitemap.xml` to the index |
 | RSS | `src/pages/rss.xml.js` (`@astrojs/rss`) | published posts, newest first |
 | robots.txt | `public/robots.txt` | allow all; names the sitemap index |
-| Share card | `og/card.html`, rendered to `public/og/default.png` by `og/render.mjs` | 1200×630, brand colours and fonts. A post can set `image: /og/<name>.png` in its frontmatter. |
+| Share card | `public/og/default.png` is the approved Concept 4 kit card (`public/branding/social/og-default-1200x630.png`, 6 Dec 2026); `og/card.html` and `og/render.mjs` made the earlier card | 1200×630. A post can set `image: /og/<name>.png` in its frontmatter. |
 | Gate | `tests/seo.test.mjs` | `node tests/run.mjs --type seo` |
 
 **When to re-render the card.** Re-render it when its text or the brand changes:

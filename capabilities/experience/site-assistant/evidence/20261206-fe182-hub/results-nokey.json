@@ -1,0 +1,48 @@
+{
+ "url": "http://localhost:4321/",
+ "at": "2026-12-06T12:14:13.907Z",
+ "results": [
+  {
+   "id": "n0",
+   "name": "home composes itself: cards and the workbench, no page errors",
+   "pass": true,
+   "detail": "3 post cards; errors 0"
+  },
+  {
+   "id": "n1",
+   "name": "challenge entry -> the write-up as a card",
+   "pass": true,
+   "detail": "THE ENTRY ISSUE 010 How I agentified two community websites PUBLISHED 6 Dec 2026 TOPICS agentic-web · wordpress · experiments A community group and a sports clu"
+  },
+  {
+   "id": "n2",
+   "name": "community group events: consent names the host, then partner cards linking to its own pages",
+   "pass": true,
+   "detail": "6 links | VIA WPCG AGENT darkorchid-swallow-433462.hostingersite.com WPSC Launch Day Sat, 24 Oct 2026, 8:00 am Wentworth Point Sports Club is excited to invite the community to the launch of our new Mobile Ball"
+  },
+  {
+   "id": "n3",
+   "name": "sports club results through its bridge",
+   "pass": true,
+   "detail": "VIA WPSC AGENT staging.wentworthpointsportsclub.com.au More ways to play: social 5-a-side football at Wentworth Point 23 Nov 2026 Wentworth Point Sports Club is opening up more ways to play this summe"
+  },
+  {
+   "id": "n4",
+   "name": "journal newsletter -> sign-up form",
+   "pass": true,
+   "detail": "Get new field notes by email One email when a new piece is published. Double opt-in; unsubscribe in one click. Yes, email me new Automationworker issues. Subscribe"
+  },
+  {
+   "id": "n5",
+   "name": "declining contacts nothing and says so",
+   "pass": true,
+   "detail": "VIA WPCG AGENT darkorchid-swallow-433462.hostingersite.com WPCG's website"
+  },
+  {
+   "id": "n9",
+   "name": "no-key run: no page errors",
+   "pass": true,
+   "detail": "none"
+  }
+ ]
+}

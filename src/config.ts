@@ -1,5 +1,5 @@
 export const SITE = {
-  name: 'Automation Worker',
+  name: 'AutomationWorker',
   url: 'https://automationworker.io',
   tagline: 'Field notes on automating real work: websites, workflows and the agents that run them.',
   author: 'Gaurav',

@@ -11,11 +11,22 @@ await b.send("Page.navigate", { url }); await sleep(3000);
 await b.evaluate(`(async () => { const m = await import('/runtime/byok.js');
   m.saveTabByokSetup({ key: ${JSON.stringify(key)}, model: ${JSON.stringify(model)}, router: ${JSON.stringify(router)} }); })()`);
 await b.send("Page.reload"); await sleep(3500);
-await b.evaluate(`(() => { const i = document.querySelector('#ns-input'); i.value = ${JSON.stringify(question)};
+// The chat lives in the conversation drawer: open it, then send from the chat's own button (the page has other
+// submit buttons, such as the hero's Ask).
+await b.evaluate(`(() => { document.querySelector('[data-open-conversation]')?.click();
+  const i = document.querySelector('#ns-input'); i.value = ${JSON.stringify(question)};
   i.dispatchEvent(new Event('input', { bubbles: true }));
-  const f = i.closest('form'); if (f) f.requestSubmit(); else document.querySelector('#ns-send, .ns-send, button[type=submit]')?.click(); })()`);
-await sleep(9000);
+  const f = i.closest('form'); if (f) f.requestSubmit(); else document.querySelector('#ns-send')?.click(); })()`);
+// Wait for the turn to end: an answer, an error or a notice after the question (the runtime may retry first).
+for (let waited = 0; waited < 40000; waited += 1000) {
+  await sleep(1000);
+  const after = await b.evaluate(`(() => { const all = [...document.querySelectorAll('#ns-msgs .ns-msg')];
+    const i = all.map((m) => m.classList.contains('user')).lastIndexOf(true);
+    return all.slice(i + 1).some((m) => m.innerText.trim().length > 0) && !document.querySelector('#ns-msgs .ns-turn-status:not([hidden])'); })()`);
+  if (after && waited >= 3000) break;
+}
 const messages = await b.evaluate(`[...document.querySelectorAll('#ns-msgs .ns-msg')].map((m) =>
   m.className.replace('ns-msg', '').trim() + ': ' + m.innerText.slice(0, 220).replace(/\\n/g, ' | '))`);
-console.log(JSON.stringify({ messages, logs: b.logs }, null, 1));
+const html = process.env.CHAT_DUMP ? await b.evaluate(`document.querySelector('#ns-msgs')?.innerText.slice(-800)`) : '';
+console.log(JSON.stringify({ messages, logs: b.logs, html }, null, 1));
 await b.close();

@@ -48,6 +48,7 @@ class BlogPage {
       site: c.site,
       url: c.url,
       contact: c.contact,
+      connected_sites: c.partners || [],
       count: c.posts.length,
       posts: c.posts.map(({ text, ...summary }) => ({ ...summary, words: text.split(" ").length })),
       subscribe: this.subscribeFacts(),

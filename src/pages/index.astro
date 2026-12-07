@@ -1,77 +1,123 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import NodeMotif from '../components/NodeMotif.astro';
 import Subscribe from '../components/Subscribe.astro';
-import { SITE } from '../config';
-import '../styles/assistant.css';
+import GenerativeHero from '../components/hero/GenerativeHero.tsx';
+import partners from '../../public/aw/partners.json';
+import '../styles/hero.css';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
+const ABOUT: Record<string, { name: string; what: string }> = {
+  wpcg: { name: 'Wentworth Point Community Group', what: 'Events, the local business directory, community news and its newsletter.' },
+  wpsc: { name: 'Wentworth Point Sports Club', what: 'Club news, results, programs, the training timetable, venue hire and roles.' },
+};
+// The approved board's dotted wave (public/branding OG card), drawn as dots on a few sine bands.
+const waveDots: { x: number; y: number; r: number; o: number }[] = [];
+for (let band = 0; band < 14; band++) {
+  for (let i = 0; i <= 90; i++) {
+    const x = (i / 90) * 1200;
+    const y = 300 + band * 14 + Math.sin(i / 9 + band * 0.45) * (60 - band * 2.5) + Math.cos(i / 23) * 30;
+    waveDots.push({ x: Math.round(x), y: Math.round(y), r: 1.1 + (band % 3) * 0.35, o: Math.round((0.18 + 0.55 * Math.sin((i / 90) * Math.PI)) * (1 - band / 18) * 100) / 100 });
+  }
+}
+const chips = [
+  "What's on at the community group?",
+  'Latest results at the sports club',
+  'How did you agentify two community websites?',
+  'Send the sports club an enquiry about junior programs',
+];
 ---
 <Base>
-  <section class="hero dark">
-    <div class="wrap grid">
-      <div>
-        <p class="eyebrow">A publication by {SITE.author}</p>
-        <h1>Automating real work, one connected step at a time.</h1>
-        <p class="lede">{SITE.tagline}</p>
-        <a class="btn" href="#subscribe">Get new issues</a>
-      </div>
-      <NodeMotif class="motif" />
+  <section id="hero" class="hero" aria-labelledby="hero-title">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <svg class="hero-wave" viewBox="0 0 1200 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="wave-ink" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="var(--teal)" /><stop offset="1" stop-color="var(--mint)" /></linearGradient></defs>
+      <g fill="url(#wave-ink)">{waveDots.map((d) => <circle cx={d.x} cy={d.y} r={d.r} opacity={d.o} />)}</g>
+    </svg>
+    <div class="wrap hero-inner">
+      <h1 id="hero-title">From manual work to autonomous work.</h1>
+      <p class="lede">An engineering journal on AI agents and orchestration. Ask it anything, or ask the two community sites it is connected to, and this page builds the answer for you.</p>
+      <GenerativeHero client:load chips={chips} />
     </div>
   </section>
 
-  <section class="wrap list">
-    <p class="eyebrow">Latest writing</p>
-    {posts.map((p) => (
-      <article class="item">
-        <a href={`/posts/${p.id}`}>
-          <span class="meta mono">Issue #{String(p.data.issue).padStart(2, '0')} · {fmt(p.data.date)}</span>
-          <h2>{p.data.title}</h2>
-          <p>{p.data.excerpt}</p>
-          <span class="read">Read the issue →</span>
-        </a>
-      </article>
-    ))}
-  </section>
-
-  <section id="assistant" class="assistant wrap" aria-labelledby="assistant-heading">
-    <div class="assistant-intro">
-      <div>
-        <p class="eyebrow">Ask the blog</p>
-        <h2 id="assistant-heading">Ask Automation Worker</h2>
-        <p class="lede">Find a post, get it summarised, or subscribe to new issues. Answers come only from what's published here.</p>
-      </div>
-      <p id="assistant-status" role="status">Connecting the assistant…</p>
-      <p class="assistant-note">Runs in your browser on your own AI key: your messages and the posts it reads go to the provider you choose in ⚙ AI model settings. You confirm a subscription before anything is sent.</p>
-    </div>
-    <div id="agent-app">
-      <div data-ns-slot="header"></div>
-      <div class="assistant-panels">
-        <div data-ns-slot="chat"></div>
-        <div data-ns-slot="agents"></div>
-      </div>
-      <div data-ns-slot="settings"></div>
+  <section id="journal" class="wrap journal" aria-labelledby="journal-heading">
+    <h2 id="journal-heading">Field notes</h2>
+    <p class="section-lede">Experiments in automating real work, with what worked and what is not yet verified.</p>
+    <div class="journal-list">
+      {posts.map((p, i) => (
+        <article class:list={['entry', { lead: i === 0 }]}>
+          <a href={`/posts/${p.id}/`}>
+            <p class="meta">Issue {p.data.issue} <span aria-hidden="true">/</span> {fmt(p.data.date)}</p>
+            <h3>{p.data.title}</h3>
+            <p class="excerpt">{p.data.excerpt}</p>
+          </a>
+        </article>
+      ))}
     </div>
   </section>
 
-  <div class="dark"><div class="wrap"><Subscribe /></div></div>
-  <script is:inline type="module" src="/site.js"></script>
+  <section id="connected" class="connected" aria-labelledby="connected-heading">
+    <div class="wrap">
+      <h2 id="connected-heading">Two community sites, one consented conversation</h2>
+      <p class="section-lede">Both are WordPress sites agentified with a reusable kit. Their agents answer in your browser, only after you allow it, and anything you send them goes through their own window.</p>
+      <div class="nodes">
+        {Object.entries(partners).map(([key, p]) => (
+          <article class="node">
+            <h3>{ABOUT[key]?.name ?? p.label}</h3>
+            <p>{ABOUT[key]?.what}</p>
+            <p class="shares">Shares {[...p.reads, ...p.writes].map((a) => a.replace(/_/g, ' ')).join(', ')}</p>
+            <a class="host" href={`${p.origin}/`} rel="noopener">{new URL(p.origin).host}</a>
+          </article>
+        ))}
+        <article class="node hub">
+          <h3>AutomationWorker</h3>
+          <p>This journal: answers from its own posts and composes the page around your question.</p>
+          <a class="host" href="/agent-manifest.json">agent-manifest.json</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap"><Subscribe /></div>
 </Base>
 <style>
-  .hero { padding: 72px 0 56px; overflow: hidden; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; align-items: center; }
-  h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); margin: 14px 0 18px; }
-  .lede { font-size: 1.15rem; opacity: .8; max-width: 540px; margin: 0 0 28px; }
-  .hero :global(.motif) { width: 100%; max-width: 100%; height: auto; color: var(--paper); }
-  .list { padding-top: 56px; padding-bottom: 56px; }
-  .item { border-top: 1px solid var(--line); }
-  .item:last-child { border-bottom: 1px solid var(--line); }
-  .item a { display: block; padding: 28px 0; color: inherit; text-decoration: none; }
-  .item h2 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 8px 0; }
-  .item p { color: var(--muted); max-width: 680px; margin: 0 0 12px; }
-  .item a:hover h2 { color: var(--teal-ink); }
-  .meta { font-size: 13px; color: var(--muted); }
-  .read { font: 600 14px var(--display); color: var(--orange); }
-  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } .hero :global(.motif) { max-width: 360px; } .hero { padding-top: 48px; } }
+  .hero { position: relative; overflow: clip; background: var(--night); color: var(--mist); padding: 72px 0 64px; }
+  .hero-glow { position: absolute; inset: auto -10% -40% -10%; height: 70%; background: radial-gradient(60% 60% at 30% 70%, rgba(13, 148, 136, .35), transparent 70%), radial-gradient(40% 50% at 80% 80%, rgba(94, 234, 212, .18), transparent 70%); pointer-events: none; }
+  .hero-inner { position: relative; }
+  .hero-wave { position: absolute; top: 0; left: 0; width: 100%; height: 640px; pointer-events: none; transition: opacity .6s ease;
+    /* Decoration never sits under text: the wave lives only in the hero's empty right side. */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0 48%, #000 78%); mask-image: linear-gradient(90deg, transparent 0 48%, #000 78%); animation: wave-drift 18s ease-in-out infinite alternate; }
+  :global(.hero.asked) .hero-wave { opacity: 0; }
+  @keyframes wave-drift { from { transform: translateX(0); } to { transform: translateX(-3%); } }
+  @media (prefers-reduced-motion: reduce) { .hero-wave { animation: none; } }
+  .hero h1 { color: var(--white); font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -0.035em; max-width: 16ch; margin: 0 0 18px; overflow-wrap: break-word; min-width: 0; }
+  .lede { font-size: 1.15rem; line-height: 1.6; color: rgba(241, 245, 249, .78); max-width: 58ch; margin: 0 0 32px; }
+  .journal { padding-top: 88px; padding-bottom: 72px; }
+  .journal h2, .connected h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin: 0 0 8px; }
+  .section-lede { color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
+  .journal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+  .entry { border-top: 1px solid var(--line); }
+  .entry.lead { grid-column: 1 / -1; }
+  .entry a { display: block; padding: 24px 0 26px; color: inherit; text-decoration: none; }
+  .entry h3 { font-size: 1.35rem; line-height: 1.25; margin: 6px 0 8px; letter-spacing: -0.015em; }
+  .entry.lead h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
+  .entry .excerpt { color: var(--muted); margin: 0; max-width: 68ch; }
+  .entry a:hover h3 { color: var(--teal-ink); }
+  .meta { font-size: 0.875rem; color: var(--muted); margin: 0; }
+  .connected { background: var(--paper-2); padding: 80px 0; }
+  .nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .node { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .node.hub { background: var(--night); color: var(--mist); border-color: var(--night); }
+  .node.hub h3 { color: var(--white); }
+  .node h3 { margin: 0; font-size: 1.15rem; }
+  .node p { margin: 0; color: inherit; }
+  .node .shares { font-size: 0.875rem; color: var(--muted); }
+  .node.hub p { color: rgba(241, 245, 249, .78); }
+  .host { margin-top: auto; font-size: 0.875rem; }
+  .node.hub .host { color: var(--mint); }
+  @media (max-width: 900px) {
+    .journal-list, .nodes { grid-template-columns: minmax(0, 1fr); }
+    .hero { padding: 44px 0 44px; }
+  }
 </style>

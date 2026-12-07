@@ -16,7 +16,7 @@ const PATTERNS = [
   ["Bearer value", /Bearer\s+[A-Za-z0-9._-]{24,}/],
   ["Hostinger account id", /\bu\d{9}\b/],
 ];
-const ALLOWED_EMAIL = /@(example\.(com|org|net)|automationworker\.io)$|^you@company\.com$/i; // examples, the site, the form placeholder
+const ALLOWED_EMAIL = /@(example\.(com|org|net)|automationworker\.io)$|^you@company\.com$|^your@email\.com$/i; // examples, the site, form placeholders (ours, and OpenUI's bundled input example)
 const SKIP = /^(package-lock\.json|dist\/runtime\/|public\/runtime\/)/; // upstream runtime and the lockfile
 
 test("no tracked file holds a secret, a hosting account id or a personal email", () => {
