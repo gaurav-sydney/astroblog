@@ -5,6 +5,12 @@ date: 2026-10-28
 issue: 5
 tags: [mcp, agents, tooling]
 draft: false
+related: [the-agentic-web, who-owns-the-process]
+references:
+  - label: "Model Context Protocol"
+    url: "https://modelcontextprotocol.io"
+  - label: "Model Context Protocol on GitHub"
+    url: "https://github.com/modelcontextprotocol"
 ---
 
 The Model Context Protocol, MCP, is an open standard for connecting AI applications to the tools and data they

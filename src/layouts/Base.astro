@@ -37,6 +37,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       </a>
       <nav aria-label="Main">
         <a href="/#journal">Journal</a>
+        <a href="/archive/" aria-current={path === '/archive' ? 'page' : undefined}>Archive</a>
+        <a href="/tags/" aria-current={path.startsWith('/tags') ? 'page' : undefined}>Tags</a>
         <a href="/#connected">Agentic web</a>
         <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
         <button type="button" class="ask-open" data-open-conversation aria-controls="aw-drawer" aria-expanded="false">Chat</button>
@@ -49,6 +51,9 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
       <div>
         <img src="/branding/logos/logo-mono-white-transparent.png" alt="AutomationWorker" width="180" height="21" />
         <p class="tag">From manual work to autonomous work.</p>
+        <nav class="foot-nav" aria-label="Journal">
+          <a href="/#journal">Journal</a><a href="/archive/">Archive</a><a href="/tags/">Tags</a><a href="/about">About</a><a href="/rss.xml">RSS</a>
+        </nav>
       </div>
       <p class="fine">An independent engineering journal by {SITE.author}. Agent-ready: this site publishes an <a href="/agent-manifest.json">agent manifest</a> on the Open Agentic Web, and other agent sites can call its network.</p>
       <a class="mono" href={`mailto:${SITE.email}`}>{SITE.email}</a>
@@ -89,5 +94,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .foot .tag { color: var(--mint); font-size: 0.9rem; margin: 12px 0 0; }
   .foot .fine { margin: 0; color: #94A3B8; max-width: 560px; }
   .skip:focus { position: fixed; left: 12px; top: 12px; width: auto; height: auto; clip: auto; padding: 10px 14px; background: var(--white); z-index: 100; }
+  .foot-nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+  .foot-nav a { color: var(--mist); font-size: 0.9rem; opacity: .85; display: inline; }
+  .foot-nav a:hover { opacity: 1; color: var(--mint); }
   @media (max-width: 760px) { nav { gap: 14px; } nav a { display: none; } .brand img { height: 20px; } .foot { grid-template-columns: 1fr; } }
 </style>

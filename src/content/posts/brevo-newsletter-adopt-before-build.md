@@ -5,6 +5,10 @@ date: 2026-10-14
 issue: 3
 tags: [newsletter, brevo, workflows]
 draft: false
+related: [digital-twins-for-integrations, who-owns-the-process]
+references:
+  - label: "Brevo"
+    url: "https://www.brevo.com"
 ---
 
 The quickest way to get a newsletter wrong is to build one. A list of email addresses looks like a small table,

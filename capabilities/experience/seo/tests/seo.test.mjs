@@ -102,6 +102,22 @@ test("AC-M2: adding a post (and a draft) regenerates the sitemap, RSS and JSON-L
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test("M4 C11: each post page carries one BreadcrumbList matching its breadcrumb trail", () => {
+  const decode = (t) => t.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  for (const p of published(POSTS_DIR)) {
+    const html = read(DIST, `posts/${p.id}/index.html`);
+    const lists = jsonld(html).filter((d) => d["@type"] === "BreadcrumbList");
+    assert.equal(lists.length, 1, `${p.id}: one BreadcrumbList`);
+    const nav = html.match(/<nav class="crumbs"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const shown = [...nav.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({
+      name: decode(m[1].replace(/<[^>]+>/g, "").trim()),
+      item: new URL((m[1].match(/href="([^"]+)"/) || [])[1] || `/posts/${p.id}/`, SITE).href,
+    }));
+    const ld = lists[0].itemListElement.map((e, i) => { assert.equal(e.position, i + 1, `${p.id}: positions run 1..n`); return { name: e.name, item: e.item }; });
+    assert.deepEqual(ld, shown, `${p.id}: BreadcrumbList = the breadcrumb on the page`);
+  }
+});
+
 test("the seo change type routes to the seo gate", () => {
   const ct = CONFIG.change_types.find((c) => c.type === "seo");
   assert.ok(ct, "delivery.json has an seo change type");

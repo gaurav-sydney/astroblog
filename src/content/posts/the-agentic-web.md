@@ -4,6 +4,12 @@ excerpt: "Agents won't browse your website the way people do. They'll book, enro
 date: 2026-11-18
 issue: 1
 tags: [agentic-web, websites, workflows]
+related: [what-mcp-is, agentifying-this-blog, how-i-agentified-two-community-websites]
+references:
+  - label: "WordPress"
+    url: "https://wordpress.org"
+  - label: "Open Agentic Web Challenge (Cognizant)"
+    url: "https://cognizant-agenticweb.devpost.com"
 ---
 
 There's a version of the "agentic web" story that's all about the front end: an assistant that reads web pages,

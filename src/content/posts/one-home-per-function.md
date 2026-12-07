@@ -5,6 +5,7 @@ date: 2026-11-07
 issue: 7
 tags: [operations, operating-model]
 draft: false
+related: [claude-code-as-vps-executor, who-owns-the-process]
 ---
 
 Small teams rarely fail for lack of tools. They fail because the same thing is tracked in three of them. The task is

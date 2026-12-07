@@ -1,42 +1,144 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Subscribe from '../../components/Subscribe.astro';
 import { SITE } from '../../config';
+import { formatDate, neighbours, postPath, published, readingTime, relatedPosts, tagPath, type Post } from '../../lib/related';
+import type { Crumb } from '../../lib/seo';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  const all = await published();
+  return all.map((post) => ({ params: { slug: post.id }, props: { post, all } }));
 }
-const { post } = Astro.props;
+const { post, all } = Astro.props as { post: Post; all: Post[] };
 const { Content } = await render(post);
-const date = post.data.date.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-const minutes = Math.max(1, Math.round((post.body ?? '').split(/\s+/).length / 220));
+const date = formatDate(post.data.date);
+const updated = post.data.updated && post.data.updated > post.data.date ? formatDate(post.data.updated) : null;
+const minutes = readingTime(post.body ?? '');
 const tags = post.data.tags.slice(0, 2).map((t) => t.toUpperCase()).join(' / ');
+const { previous, next } = neighbours(post, all);
+const related = relatedPosts(post, all);
+const references = post.data.references ?? [];
+// C1: the trail the page shows; the seo capability renders the same trail as BreadcrumbList (C11).
+const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/archive/' }, { name: post.data.title, path: postPath(post) }];
 ---
 <Base title={post.data.title} description={post.data.excerpt} type="article" image={post.data.image}
-  post={{ title: post.data.title, excerpt: post.data.excerpt, date: post.data.date, tags: post.data.tags }}>
+  post={{ title: post.data.title, excerpt: post.data.excerpt, date: post.data.date, tags: post.data.tags, updated: post.data.updated, breadcrumb: trail }}>
   <header class="head">
     <div class="wrap">
-      <p class="eyebrow">Issue {String(post.data.issue).padStart(3, '0')}{tags ? ` / ${tags}` : ''} / {minutes} min</p>
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          {trail.map((c, i) => (
+            <li>{i < trail.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+      <p class="eyebrow">Issue {String(post.data.issue).padStart(3, '0')}{tags ? ` / ${tags}` : ''}</p>
       <h1>{post.data.title}</h1>
       <p class="dek">{post.data.excerpt}</p>
-      <p class="by mono">By {SITE.author} · {date} · <button type="button" class="ask-inline" data-open-conversation>✦ Ask about this issue</button></p>
+      <p class="by mono">By {SITE.author} · <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{updated && <> · updated {updated}</>} · <span class="read-time">{minutes}</span> · <button type="button" class="ask-inline" data-open-conversation>✦ Ask about this issue</button></p>
       <span class="marker" aria-hidden="true"></span>
     </div>
   </header>
   <article class="wrap body">
     <div class="prose"><Content /></div>
+
+    {references.length > 0 && (
+      <section class="prose refs" aria-labelledby="refs-h" data-references>
+        <h2 id="refs-h">References</h2>
+        <ul>
+          {references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.label}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {post.data.tags.length > 0 && (
+      <p class="prose post-tags">Filed under {post.data.tags.map((t, i) => <>{i > 0 && ', '}<a href={tagPath(t)} rel="tag">{t}</a></>)}</p>
+    )}
   </article>
+
+  <div class="wrap">
+    <div class="furniture">
+      {(previous || next) && (
+        <nav class="pager" aria-label="More issues by date">
+          {previous && <a class="prev" rel="prev" href={postPath(previous)}><span>← Previous</span><strong>{previous.data.title}</strong></a>}
+          {next && <a class="next" rel="next" href={postPath(next)}><span>Next →</span><strong>{next.data.title}</strong></a>}
+        </nav>
+      )}
+      {related.length > 0 && (
+        <section class="related" aria-labelledby="related-h" data-related>
+          <h2 id="related-h">Related</h2>
+          <ul>
+            {related.map((p) => (
+              <li>
+                <a href={postPath(p)}>{p.data.title}</a>
+                <span class="mono">Issue {String(p.data.issue).padStart(3, '0')} · {formatDate(p.data.date)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
   <div class="wrap"><div class="prose end"><Subscribe compact /></div></div>
 </Base>
+<script>
+  // C9: a copy control on every code block. Without a script the code still reads; the button only appears with one.
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code';
+    button.textContent = 'Copy';
+    button.setAttribute('aria-label', 'Copy this code');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => (button.textContent = 'Copy'), 1800);
+    });
+    const wrap = document.createElement('div');
+    wrap.className = 'code-wrap';
+    pre.replaceWith(wrap);
+    wrap.append(pre, button);
+  }
+</script>
 <style>
-  .head { padding: 56px 0 8px; }
+  .head { padding: 40px 0 8px; }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 0; font-size: 0.875rem; color: var(--muted); }
+  .crumbs li { min-width: 0; }
+  .crumbs li + li::before { content: '/'; margin-right: 4px; color: var(--line); }
+  .crumbs a { color: var(--teal-ink); }
+  .crumbs [aria-current] { color: var(--muted); overflow-wrap: anywhere; }
   .head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); max-width: 22ch; margin: 14px 0 16px; }
   .dek { font-size: 1.18rem; color: var(--muted); max-width: 64ch; margin: 0 0 18px; }
   .by { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
   .ask-inline { font: 600 13px var(--body); border: 0; background: none; color: var(--teal-ink); cursor: pointer; padding: 0; }
   .ask-inline:hover { text-decoration: underline; }
   .body { padding-top: 28px; }
+  .refs { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .refs h2, .related h2 { font-size: 1.2rem; margin: 18px 0 10px; }
+  .pager + .related { margin-top: 28px; }
+  .refs ul { padding-left: 1.2em; }
+  .refs a::after { content: ' ↗'; font-size: 0.85em; }
+  .post-tags { margin-top: 28px; font-size: 0.95rem; color: var(--muted); }
+  .post-tags a { color: var(--teal-ink); }
+  .furniture { max-width: var(--prose); margin-top: 36px; }
+  .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .pager a { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); text-decoration: none; color: var(--ink); min-width: 0; }
+  .pager a:hover, .pager a:focus-visible { border-color: var(--teal); }
+  .pager span { font-size: 0.8rem; color: var(--muted); }
+  .pager strong { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .pager .next { grid-column: 2; text-align: right; }
+  .related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .related li { display: grid; gap: 2px; }
+  .related a { color: var(--teal-ink); font-weight: 600; }
+  .related .mono { font-size: 12px; color: var(--muted); }
   .end { border-top: 1px solid var(--line); margin-top: 40px; margin-bottom: 40px; }
+  @media (max-width: 760px) {
+    .pager { grid-template-columns: minmax(0, 1fr); }
+    .pager .next { grid-column: 1; }
+  }
 </style>

@@ -4,6 +4,16 @@ excerpt: "A community group and a sports club, both on WordPress. One reusable k
 date: 2026-12-06
 issue: 10
 tags: [agentic-web, wordpress, experiments]
+related: [the-agentic-web, agentifying-this-blog]
+references:
+  - label: "Open Agentic Web Challenge (Cognizant)"
+    url: "https://cognizant-agenticweb.devpost.com"
+  - label: "Open Agentic Web specification and runtime"
+    url: "https://github.com/cognizant-ai-labs/agentic-web"
+  - label: "WordPress"
+    url: "https://wordpress.org"
+  - label: "OpenUI"
+    url: "https://github.com/thesysdev/openui"
 ---
 
 Most "agentic web" demos are a chatbot on one site. The Open Agentic Web asks for something different: sites that

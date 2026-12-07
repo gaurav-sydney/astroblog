@@ -5,6 +5,14 @@ date: 2026-11-04
 issue: 6
 tags: [agentic-web, websites, agents]
 draft: false
+related: [the-agentic-web, how-i-agentified-two-community-websites, why-astro-for-this-blog]
+references:
+  - label: "Open Agentic Web Challenge (Cognizant)"
+    url: "https://cognizant-agenticweb.devpost.com"
+  - label: "OpenUI"
+    url: "https://github.com/thesysdev/openui"
+  - label: "Astro"
+    url: "https://astro.build"
 ---
 
 The first issue argued that the agentic web arrives through clearly described actions. This blog now tries that on

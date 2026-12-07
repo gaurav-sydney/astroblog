@@ -35,4 +35,25 @@ for (const [width, height] of CONFIG.viewports) {
   });
 }
 
+const READING = join(ROOT, "tests/lib/reading_check.mjs");
+for (const [width, height] of CONFIG.viewports) {
+  test(`${label} at ${width}x${height}: the reading pages (M4) fit, throw nothing, and code copies`, { timeout: 90000 }, async (t) => {
+    let out;
+    try {
+      ({ stdout: out } = await run("node", [READING, url, join(SHOTS, `${label}-${width}-reading`), String(width), String(height)], { timeout: 80000 }));
+    } catch (e) { out = e.stdout; if (!out) throw e; }
+    const { pages, logs } = JSON.parse(out);
+    t.diagnostic(JSON.stringify(pages.map(({ path, scrollWidth, innerWidth, copies, copied }) => ({ path, scrollWidth, innerWidth, copies, copied }))));
+    assert.ok(pages.length >= 4, `only ${pages.length} reading pages checked`);
+    for (const p of pages) {
+      assert.ok(p.scrollWidth <= p.innerWidth, `${p.path} scrolls sideways: ${p.overflowing.join(", ")}`);
+      assert.equal(p.copies, p.pres, `${p.path}: ${p.pres} code blocks but ${p.copies} Copy controls`);
+      if (p.pres) assert.ok(p.copied?.same, `${p.path}: Copy did not put the code on the clipboard (${JSON.stringify(p.copied)})`);
+      if (p.path.startsWith("/posts/")) assert.ok(p.crumbs, `${p.path}: no breadcrumb`);
+    }
+    assert.ok(pages.some((p) => p.pres > 0), "no page with a code block was checked");
+    assert.deepEqual(logs.filter((l) => l.startsWith("exception")), [], "a reading page threw");
+  });
+}
+
 test.after(() => server?.close());

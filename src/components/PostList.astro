@@ -1,0 +1,23 @@
+---
+// A plain list of posts (M4: tag pages and the archive): title, issue, date and excerpt, newest first as given.
+import { formatDate, postPath, type Post } from '../lib/related';
+interface Props { posts: Post[]; excerpt?: boolean }
+const { posts, excerpt = true } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map((p) => (
+    <li>
+      <a href={postPath(p)}>{p.data.title}</a>
+      <span class="mono">Issue {String(p.data.issue).padStart(3, '0')} · <time datetime={p.data.date.toISOString().slice(0, 10)}>{formatDate(p.data.date)}</time></span>
+      {excerpt && <p>{p.data.excerpt}</p>}
+    </li>
+  ))}
+</ul>
+<style>
+  .post-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; max-width: var(--prose); }
+  .post-list li { display: grid; gap: 4px; min-width: 0; }
+  .post-list a { font-size: 1.15rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .post-list a:hover, .post-list a:focus-visible { color: var(--teal-ink); text-decoration: underline; }
+  .post-list .mono { font-size: 12px; color: var(--muted); }
+  .post-list p { margin: 2px 0 0; color: var(--muted); }
+</style>

@@ -21,20 +21,40 @@ export function walk(dir, base = dir) {
   return out.sort();
 }
 
-/** The frontmatter of a Markdown file as a flat object (strings, numbers, booleans, [lists]). */
+/**
+ * The frontmatter of a Markdown file as an object: strings, numbers, booleans, [flow lists], and block lists under a
+ * key (`key:` then `  - item` lines), whose items are scalars or small maps (`  - label: x` / `    url: y`, as M4's
+ * `references` uses).
+ */
 export function frontmatter(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n?/);
   if (!m) return null;
   const data = {};
+  let list = null;   // the block list being read, and its current item
   for (const line of m[1].split("\n")) {
+    const item = line.match(/^\s+-\s+(.*)$/);
+    const field = line.match(/^\s{3,}([A-Za-z_][\w-]*):\s*(.*)$/);
+    if (list && item) {
+      const kv = item[1].match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+      list.items.push(kv ? { [kv[1]]: scalar(kv[2]) } : scalar(item[1]));
+      continue;
+    }
+    if (list && field && typeof list.items.at(-1) === "object") { list.items.at(-1)[field[1]] = scalar(field[2]); continue; }
     const kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
     if (!kv) continue;
-    let v = kv[2].trim();
-    if (/^".*"$|^'.*'$/.test(v)) v = v.slice(1, -1);
-    else if (/^\[.*\]$/.test(v)) v = v.slice(1, -1).split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
-    else if (v === "true" || v === "false") v = v === "true";
-    else if (/^-?\d+$/.test(v)) v = Number(v);
-    data[kv[1]] = v;
+    list = null;
+    if (kv[2].trim() === "") { list = { items: [] }; data[kv[1]] = list.items; continue; }
+    data[kv[1]] = scalar(kv[2]);
   }
+  for (const [k, v] of Object.entries(data)) if (Array.isArray(v) && v.length === 0 && !/\[\s*\]/.test(m[1].match(new RegExp(`^${k}:.*$`, "m"))[0])) data[k] = "";
   return { data, body: text.slice(m[0].length) };
+}
+
+function scalar(raw) {
+  let v = raw.trim();
+  if (/^".*"$|^'.*'$/.test(v)) return v.slice(1, -1);
+  if (/^\[.*\]$/.test(v)) return v.slice(1, -1).split(",").map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
+  if (v === "true" || v === "false") return v === "true";
+  if (/^-?\d+$/.test(v)) return Number(v);
+  return v;
 }

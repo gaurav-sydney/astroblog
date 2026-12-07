@@ -5,6 +5,12 @@ date: 2026-11-14
 issue: 9
 tags: [testing, workflows, integrations]
 draft: false
+related: [brevo-newsletter-adopt-before-build, who-owns-the-process, claude-code-as-vps-executor]
+references:
+  - label: "Brevo"
+    url: "https://www.brevo.com"
+  - label: "n8n"
+    url: "https://n8n.io"
 ---
 
 Integrations are where automations usually break, and they are also the hardest part to test. A test that sends a

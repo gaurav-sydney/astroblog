@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { byYear, published } from '../lib/related';
+const all = await published();
+const years = byYear(all);
+---
+<Base title="Archive" description="Every issue of the AutomationWorker journal, by year, newest first.">
+  <section class="wrap page">
+    <h1>Archive</h1>
+    <p class="lede">All {all.length} issues of the journal, newest first. Browse by <a href="/tags/">tag</a> instead.</p>
+    {years.map(({ year, posts }) => (
+      <section class="year" aria-labelledby={`y${year}`} data-year={year}>
+        <h2 id={`y${year}`}>{year}</h2>
+        <PostList posts={posts} excerpt={false} />
+      </section>
+    ))}
+  </section>
+</Base>
+<style>
+  .page { padding-top: 48px; padding-bottom: 64px; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 28px; }
+  .lede a { color: var(--teal-ink); }
+  .year { margin-top: 28px; }
+  .year h2 { font-size: 1.5rem; margin: 0 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+</style>

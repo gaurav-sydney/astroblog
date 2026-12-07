@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { published, tagIndex, type Post } from '../../lib/related';
+
+export async function getStaticPaths() {
+  return tagIndex(await published()).map(({ tag, posts }) => ({ params: { tag }, props: { posts } }));
+}
+const { tag } = Astro.params;
+const { posts } = Astro.props as { posts: Post[] };
+---
+<Base title={`Tagged “${tag}”`} description={`Issues of the AutomationWorker journal filed under ${tag}.`}>
+  <section class="wrap page">
+    <p class="back"><a href="/tags/">All tags</a></p>
+    <h1>Tagged “{tag}”</h1>
+    <p class="lede">{posts.length} {posts.length === 1 ? 'issue' : 'issues'}, newest first.</p>
+    <div data-tag-posts={tag}><PostList posts={posts} /></div>
+  </section>
+</Base>
+<style>
+  .page { padding-top: 48px; padding-bottom: 64px; }
+  .back { margin: 0 0 10px; font-size: 0.9rem; }
+  .back a { color: var(--teal-ink); }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 10px; overflow-wrap: anywhere; }
+  .lede { color: var(--muted); margin: 0 0 28px; }
+</style>

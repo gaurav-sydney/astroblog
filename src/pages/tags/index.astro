@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { published, tagIndex, tagPath } from '../../lib/related';
+const tags = tagIndex(await published());
+---
+<Base title="Tags" description="Every topic the journal files its issues under, with how many issues each has.">
+  <section class="wrap page">
+    <h1>Tags</h1>
+    <p class="lede">Every topic the journal files its issues under.</p>
+    <ul class="tag-index" data-tags>
+      {tags.map(({ tag, posts }) => (
+        <li><a href={tagPath(tag)} rel="tag">{tag}</a> <span class="count" data-count={posts.length}>{posts.length} {posts.length === 1 ? 'issue' : 'issues'}</span></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+<style>
+  .page { padding-top: 48px; padding-bottom: 64px; }
+  h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 10px; }
+  .lede { color: var(--muted); margin: 0 0 28px; }
+  .tag-index { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .tag-index li { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); }
+  .tag-index a { color: var(--teal-ink); font-weight: 600; }
+  .count { font-size: 0.85rem; color: var(--muted); }
+</style>

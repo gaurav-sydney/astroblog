@@ -5,6 +5,12 @@ date: 2026-10-21
 issue: 4
 tags: [workflows, n8n, windmill, architecture]
 draft: false
+related: [digital-twins-for-integrations, what-mcp-is, one-home-per-function]
+references:
+  - label: "n8n"
+    url: "https://n8n.io"
+  - label: "Windmill"
+    url: "https://www.windmill.dev"
 ---
 
 n8n and Windmill can both run a multi-step workflow, call an API and wait for a person. Comparing them feature by

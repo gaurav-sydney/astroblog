@@ -5,6 +5,14 @@ date: 2026-11-11
 issue: 8
 tags: [agents, claude-code, operations]
 draft: false
+related: [one-home-per-function, digital-twins-for-integrations]
+references:
+  - label: "Claude Code"
+    url: "https://www.anthropic.com/claude-code"
+  - label: "Anthropic"
+    url: "https://www.anthropic.com"
+  - label: "This blog's source"
+    url: "https://github.com/gaurav-sydney/astroblog"
 ---
 
 Part of the work behind this blog is done by an AI coding agent, Claude Code, running on a small server and taking

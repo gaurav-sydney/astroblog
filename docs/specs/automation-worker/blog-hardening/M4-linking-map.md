@@ -11,7 +11,7 @@ a URL — the two marked **(confirm)** are Gaurav's to fill/confirm before publi
 | Anthropic | https://www.anthropic.com |
 | Claude Code | https://www.anthropic.com/claude-code |
 | MCP (Model Context Protocol) | https://modelcontextprotocol.io · repo https://github.com/modelcontextprotocol |
-| OpenUI (Weights & Biases) | https://github.com/wandb/openui |
+| OpenUI (thesys) | https://github.com/thesysdev/openui · site https://www.openui.com — corrected 7 Dec 2026 at build: the hero's packages (`@openuidev/*`) declare this repository; `wandb/openui` is a different project |
 | Astro | https://astro.build |
 | Hugo | https://gohugo.io |
 | Brevo | https://www.brevo.com |
@@ -21,7 +21,7 @@ a URL — the two marked **(confirm)** are Gaurav's to fill/confirm before publi
 | Hostinger | https://www.hostinger.com |
 | Open Agentic Web Challenge (Cognizant) | https://cognizant-agenticweb.devpost.com · spec https://github.com/cognizant-ai-labs/agentic-web |
 | This blog's source | https://github.com/gaurav-sydney/astroblog |
-| WordPress agentification kit | **(confirm)** — the public repo for the WP agentic-web plugin |
+| WordPress agentification kit | **(confirm)** — the public repo for the WP agentic-web plugin. Not applied in M4 until confirmed (candidate: `kits/wordpress-agentify/` in this repo, on `claude/blog-launch`) |
 
 ## Per-post map
 
@@ -41,7 +41,7 @@ Slugs are the post filenames (without `.md`). `references` is a list of `{label,
 | `how-i-agentified-two-community-websites` (#10) | Open Agentic Web Challenge (+ spec repo); WordPress; OpenUI; WP agentification kit **(confirm)** | `the-agentic-web`, `agentifying-this-blog` |
 
 Notes:
-- "Ant" in draft shorthand = **Anthropic**; "OpenUI" = the W&B generative-UI project above (the hero that FE-182 shipped).
+- "Ant" in draft shorthand = **Anthropic**; "OpenUI" = the thesys OpenUI project above (the `@openuidev` packages the FE-182 hero is built on).
 - `related` here is the curated set; where it is empty the M4 shared-tag fallback (C2) fills it. Curated entries override the fallback.
 - Inline mentions in the body (e.g. the first time a post names Astro, MCP, n8n/Windmill, Brevo, OpenUI) should also become inline links to the same URLs — the References block is the summary, not the only link.
 

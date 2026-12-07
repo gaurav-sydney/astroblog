@@ -5,6 +5,12 @@ date: 2026-10-07
 issue: 2
 tags: [websites, astro, tooling]
 draft: false
+related: [agentifying-this-blog, one-home-per-function]
+references:
+  - label: "Astro"
+    url: "https://astro.build"
+  - label: "Hugo"
+    url: "https://gohugo.io"
 ---
 
 Every publication starts with the same temptation: pick a platform with everything built in. For a site whose job

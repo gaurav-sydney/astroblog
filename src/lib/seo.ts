@@ -13,7 +13,13 @@ export interface PostMeta {
   tags: string[];
   url: string;
   image: string;
+  /** The last substantive update (M4); dateModified falls back to the publish date. */
+  updated?: Date;
+  /** The page's breadcrumb trail (M4 C1), as shown on the page: name and site path, the last item the post itself. */
+  breadcrumb?: Crumb[];
 }
+
+export interface Crumb { name: string; path: string }
 
 export function organization() {
   return {
@@ -43,7 +49,7 @@ export function blogPosting(post: PostMeta) {
     headline: post.title,
     description: post.excerpt,
     datePublished: post.date.toISOString(),
-    dateModified: post.date.toISOString(),
+    dateModified: (post.updated ?? post.date).toISOString(),
     url: post.url,
     mainEntityOfPage: { '@type': 'WebPage', '@id': post.url },
     image: abs(post.image),
@@ -54,9 +60,18 @@ export function blogPosting(post: PostMeta) {
   };
 }
 
-/** The page's JSON-LD graph: the organisation and site on every page, plus the post on a post page. */
+/** M4 C11: the breadcrumb trail as a BreadcrumbList, fed by the same trail the page shows (D-8). */
+export function breadcrumbList(trail: Crumb[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: trail.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  };
+}
+
+/** The page's JSON-LD graph: the organisation and site on every page, plus the post and its breadcrumb on a post page. */
 export function graph(post?: PostMeta) {
-  return { '@context': 'https://schema.org', '@graph': [organization(), website(), ...(post ? [blogPosting(post)] : [])] };
+  const extra = post ? [blogPosting(post), ...(post.breadcrumb?.length ? [breadcrumbList(post.breadcrumb)] : [])] : [];
+  return { '@context': 'https://schema.org', '@graph': [organization(), website(), ...extra] };
 }
 
 export { abs };

@@ -12,6 +12,11 @@ const posts = defineCollection({
     draft: z.boolean().default(false),
     // Optional share image, a path under public/ (e.g. /og/my-post.png). Default: the brand card /og/default.png.
     image: z.string().startsWith('/').optional(),
+    // M4 (all optional): curated related posts (slugs; else the shared-tag top 3), labelled external links for the
+    // References block, and the last substantive update (feeds dateModified).
+    related: z.array(z.string()).optional(),
+    references: z.array(z.object({ label: z.string(), url: z.string().url() })).optional(),
+    updated: z.coerce.date().optional(),
   }),
 });
 
