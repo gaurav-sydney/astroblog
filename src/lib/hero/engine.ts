@@ -7,6 +7,8 @@
 //   byok    the reader's own key and model, as set in the assistant's settings (the runtime's saved profile)
 //   server  the site's capped engine at /api/hero.php, when it is switched on (testing and the challenge window)
 //   rules   no model: an OpenUI page composed from the same tools' results by rule (rules.ts)
+import { createParser } from "@openuidev/lang-core";
+import { library } from "@openuidev/intelligent-ui-library";
 import { TOOLS, runTool, type ToolHost } from "./tools";
 import { rulesAnswer } from "./rules";
 
@@ -167,12 +169,31 @@ export async function answer(turn: Turn, prompt: string, host: ToolHost, emit: (
   }
 }
 
+// The renderer's own parser (same schema and root as <Renderer>), to check a reply before it is shown: prose, Markdown,
+// JSON or a tool call written as text parse to no page at all, and the renderer would draw nothing.
+let parser: ReturnType<typeof createParser> | null = null;
+export function renderable(text: string): boolean {
+  if (!text.trim()) return false;
+  parser ||= createParser(library.toJSONSchema(), library.root);
+  try {
+    const root: any = parser.parse(text).root;
+    const children = root?.props?.children;
+    return Boolean(root) && (!Array.isArray(children) || children.length > 0);
+  } catch {
+    return false;
+  }
+}
+
+const NOT_A_PAGE = "Your last reply was not an OpenUI Lang program, so the page would be empty. Reply again with only the program: " +
+  "no prose, no Markdown and no code fences. The first line is root = Col([...]); use the tool results you already have.";
+
 /** A provider error as a few plain words; the full text stays in the details. */
 function shortReason(message: string): string {
   if (/upstream providers failed|502|503|overloaded/i.test(message)) return "its service was unavailable";
   if (/401|403|invalid.*key|authentication/i.test(message)) return "the key was refused";
   if (/429|rate|limit|budget/i.test(message)) return "it is at its limit";
   if (/empty answer/i.test(message)) return "it returned nothing";
+  if (/not a page/i.test(message)) return "its answer was not a page";
   return message.slice(0, 80);
 }
 
@@ -194,16 +215,25 @@ async function modelAnswer(engine: Engine, turn: Turn, prompt: string, host: Too
       { role: "assistant", content: `(An earlier page, "${title}", composed from that turn's tool results.)` });
   }
   messages.push({ role: "user", content: turn.context ? `${turn.question}\n\nContext and form values from the page: ${turn.context}` : turn.question });
-  // Up to four rounds of tools, then the page. The last round has no tools, so the model must write the page.
-  for (let round = 0; round < 5; round++) {
-    const withTools = round < 4;
+  // Up to four rounds of tools, then the page. The last round has no tools, so the model must write the page. A reply
+  // that is not a drawable page (empty, or prose instead of OpenUI Lang) gets one corrective round without tools; if
+  // that fails too, the caller falls back to the next engine, so the reader never gets a blank page.
+  let corrected = false;
+  for (let round = 0; round < 6; round++) {
+    const withTools = round < 4 && !corrected;
     const result = await complete(engine, messages, withTools, (t) => {
       if (!looksLikeToolPreamble(t)) emit({ type: "text", text: t });
     }, signal);
     if (!result.calls.length) {
-      if (!result.text.trim()) throw new Error("The model returned an empty answer.");
-      emit({ type: "text", text: result.text });
-      return;
+      if (renderable(result.text)) {
+        emit({ type: "text", text: result.text });
+        return;
+      }
+      if (corrected) throw new Error(result.text.trim() ? "The model's answer was not a page." : "The model returned an empty answer.");
+      corrected = true;
+      emit({ type: "text", text: "" });   // back to the skeleton while it writes the page again
+      messages.push({ role: "assistant", content: result.text.trim() || "(no reply)" }, { role: "user", content: NOT_A_PAGE });
+      continue;
     }
     messages.push({ role: "assistant", content: result.text || null, tool_calls: result.calls });
     for (const call of result.calls) {
