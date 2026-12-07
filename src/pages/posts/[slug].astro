@@ -1,10 +1,15 @@
 ---
+// A post, laid out after AstroPaper's post page (see src/styles/reading.css): breadcrumb, an accent title with its
+// date line, the article, then tags, references, previous/next and related posts. The chat stays one click away.
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Datetime from '../../components/Datetime.astro';
+import PostList from '../../components/PostList.astro';
 import Subscribe from '../../components/Subscribe.astro';
-import { SITE } from '../../config';
-import { formatDate, neighbours, postPath, published, readingTime, relatedPosts, tagPath, type Post } from '../../lib/related';
+import { neighbours, postPath, published, readingTime, relatedPosts, tagPath, type Post } from '../../lib/related';
 import type { Crumb } from '../../lib/seo';
+import '../../styles/reading.css';
 
 export async function getStaticPaths() {
   const all = await published();
@@ -12,39 +17,41 @@ export async function getStaticPaths() {
 }
 const { post, all } = Astro.props as { post: Post; all: Post[] };
 const { Content } = await render(post);
-const date = formatDate(post.data.date);
-const updated = post.data.updated && post.data.updated > post.data.date ? formatDate(post.data.updated) : null;
 const minutes = readingTime(post.body ?? '');
-const tags = post.data.tags.slice(0, 2).map((t) => t.toUpperCase()).join(' / ');
 const { previous, next } = neighbours(post, all);
 const related = relatedPosts(post, all);
 const references = post.data.references ?? [];
 // C1: the trail the page shows; the seo capability renders the same trail as BreadcrumbList (C11).
 const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/archive/' }, { name: post.data.title, path: postPath(post) }];
+const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 ---
 <Base title={post.data.title} description={post.data.excerpt} type="article" image={post.data.image}
   post={{ title: post.data.title, excerpt: post.data.excerpt, date: post.data.date, tags: post.data.tags, updated: post.data.updated, breadcrumb: trail }}>
-  <header class="head">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb">
-        <ol>
-          {trail.map((c, i) => (
-            <li>{i < trail.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
-          ))}
-        </ol>
-      </nav>
-      <p class="eyebrow">Issue {String(post.data.issue).padStart(3, '0')}{tags ? ` / ${tags}` : ''}</p>
-      <h1>{post.data.title}</h1>
-      <p class="dek">{post.data.excerpt}</p>
-      <p class="by mono">By {SITE.author} · <time datetime={post.data.date.toISOString().slice(0, 10)}>{date}</time>{updated && <> · updated {updated}</>} · <span class="read-time">{minutes}</span> · <button type="button" class="ask-inline" data-open-conversation>✦ Ask about this issue</button></p>
-      <span class="marker" aria-hidden="true"></span>
-    </div>
-  </header>
-  <article class="wrap body">
-    <div class="prose"><Content /></div>
+  <div class="progress" aria-hidden="true"><span id="read-progress"></span></div>
+  <Breadcrumb trail={trail} />
+  <div class="app-layout app-main">
+    <header>
+      <h1 class="post-title">{post.data.title}</h1>
+      <div class="post-meta">
+        <Datetime date={post.data.date} updated={post.data.updated}
+          extra={[`<span class="read-time">${minutes}</span>`, `Issue ${String(post.data.issue).padStart(3, '0')}`]}>
+          <span class="sep" aria-hidden="true">·</span><button type="button" class="ask-inline" data-open-conversation>✦ Ask about this issue</button>
+        </Datetime>
+      </div>
+      <p class="post-dek">{post.data.excerpt}</p>
+    </header>
+
+    <article id="article" class="prose app-prose"><Content /></article>
+
+    <hr class="dash" />
+    {post.data.tags.length > 0 && (
+      <ul class="tag-list post-tags" aria-label="Tags">
+        {post.data.tags.map((t) => <li><a class="tag-chip" href={tagPath(t)} rel="tag">{t}</a></li>)}
+      </ul>
+    )}
 
     {references.length > 0 && (
-      <section class="prose refs" aria-labelledby="refs-h" data-references>
+      <section class="refs" aria-labelledby="refs-h" data-references>
         <h2 id="refs-h">References</h2>
         <ul>
           {references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.label}</a></li>)}
@@ -52,38 +59,56 @@ const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/
       </section>
     )}
 
-    {post.data.tags.length > 0 && (
-      <p class="prose post-tags">Filed under {post.data.tags.map((t, i) => <>{i > 0 && ', '}<a href={tagPath(t)} rel="tag">{t}</a></>)}</p>
-    )}
-  </article>
+    <p><button type="button" class="to-top" id="to-top">↑ Back to top</button></p>
+    <hr class="dash" />
 
-  <div class="wrap">
-    <div class="furniture">
-      {(previous || next) && (
-        <nav class="pager" aria-label="More issues by date">
-          {previous && <a class="prev" rel="prev" href={postPath(previous)}><span>← Previous</span><strong>{previous.data.title}</strong></a>}
-          {next && <a class="next" rel="next" href={postPath(next)}><span>Next →</span><strong>{next.data.title}</strong></a>}
-        </nav>
-      )}
-      {related.length > 0 && (
+    {(previous || next) && (
+      <nav class="pager" aria-label="More issues by date">
+        {previous && <a class="prev" rel="prev" href={postPath(previous)}><Fragment set:html={arrow('M15 6l-6 6 6 6')} /><span>Previous post<strong>{previous.data.title}</strong></span></a>}
+        {next && <a class="next" rel="next" href={postPath(next)}><span>Next post<strong>{next.data.title}</strong></span><Fragment set:html={arrow('M9 6l6 6-6 6')} /></a>}
+      </nav>
+    )}
+
+    {related.length > 0 && (
+      <>
+        <hr class="dash" />
         <section class="related" aria-labelledby="related-h" data-related>
           <h2 id="related-h">Related</h2>
-          <ul>
-            {related.map((p) => (
-              <li>
-                <a href={postPath(p)}>{p.data.title}</a>
-                <span class="mono">Issue {String(p.data.issue).padStart(3, '0')} · {formatDate(p.data.date)}</span>
-              </li>
-            ))}
-          </ul>
+          <PostList posts={related} excerpt={false} />
         </section>
-      )}
-    </div>
+      </>
+    )}
+
+    <hr class="dash" />
+    <div class="prose"><Subscribe compact /></div>
   </div>
-  <div class="wrap"><div class="prose end"><Subscribe compact /></div></div>
 </Base>
 <script>
-  // C9: a copy control on every code block. Without a script the code still reads; the button only appears with one.
+  // After AstroPaper: reading progress, # links on headings, back to top, and a Copy control on each code block.
+  // Without a script the page reads the same; these only add.
+  const bar = document.getElementById('read-progress');
+  const onScroll = () => {
+    const el = document.documentElement;
+    const max = el.scrollHeight - el.clientHeight;
+    if (bar) bar.style.width = `${max > 0 ? (el.scrollTop / max) * 100 : 0}%`;
+  };
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  for (const h of document.querySelectorAll<HTMLHeadingElement>('#article :is(h2, h3, h4)[id]')) {
+    const a = document.createElement('a');
+    a.className = 'heading-link';
+    a.href = `#${h.id}`;
+    a.setAttribute('aria-label', `Link to “${h.textContent}”`);
+    a.textContent = '#';
+    h.append(a);
+  }
+
+  document.getElementById('to-top')?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    document.getElementById('main')?.focus({ preventScroll: true });
+  });
+
   for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -106,39 +131,7 @@ const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/
   }
 </script>
 <style>
-  .head { padding: 40px 0 8px; }
-  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 18px; padding: 0; font-size: 0.875rem; color: var(--muted); }
-  .crumbs li { min-width: 0; }
-  .crumbs li + li::before { content: '/'; margin-right: 4px; color: var(--line); }
-  .crumbs a { color: var(--teal-ink); }
-  .crumbs [aria-current] { color: var(--muted); overflow-wrap: anywhere; }
-  .head h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); max-width: 22ch; margin: 14px 0 16px; }
-  .dek { font-size: 1.18rem; color: var(--muted); max-width: 64ch; margin: 0 0 18px; }
-  .by { font-size: 13px; color: var(--muted); margin: 0 0 22px; }
-  .ask-inline { font: 600 13px var(--body); border: 0; background: none; color: var(--teal-ink); cursor: pointer; padding: 0; }
-  .ask-inline:hover { text-decoration: underline; }
-  .body { padding-top: 28px; }
-  .refs { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .refs h2, .related h2 { font-size: 1.2rem; margin: 18px 0 10px; }
-  .pager + .related { margin-top: 28px; }
-  .refs ul { padding-left: 1.2em; }
-  .refs a::after { content: ' ↗'; font-size: 0.85em; }
-  .post-tags { margin-top: 28px; font-size: 0.95rem; color: var(--muted); }
-  .post-tags a { color: var(--teal-ink); }
-  .furniture { max-width: var(--prose); margin-top: 36px; }
-  .pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .pager a { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--white); text-decoration: none; color: var(--ink); min-width: 0; }
-  .pager a:hover, .pager a:focus-visible { border-color: var(--teal); }
-  .pager span { font-size: 0.8rem; color: var(--muted); }
-  .pager strong { font-size: 1rem; line-height: 1.35; overflow-wrap: anywhere; }
-  .pager .next { grid-column: 2; text-align: right; }
-  .related ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .related li { display: grid; gap: 2px; }
-  .related a { color: var(--teal-ink); font-weight: 600; }
-  .related .mono { font-size: 12px; color: var(--muted); }
-  .end { border-top: 1px solid var(--line); margin-top: 40px; margin-bottom: 40px; }
-  @media (max-width: 760px) {
-    .pager { grid-template-columns: minmax(0, 1fr); }
-    .pager .next { grid-column: 1; }
-  }
+  .post-tags { margin: 0 0 24px; }
+  .refs { margin: 8px 0 20px; }
+  .related { margin-top: 4px; }
 </style>

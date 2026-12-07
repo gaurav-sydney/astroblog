@@ -44,6 +44,12 @@ Astro static site, with one React island (the generative hero). Brand: the appro
 `#111827`; Inter (Source Sans 3 as the alternate) and IBM Plex Mono. Tokens live in `src/styles/global.css` and
 `capabilities/content/blog/design/brand.json`; the `brand` gate keeps them equal.
 
+The reading pages (posts, `/archive/`, `/tags/`, each tag) are laid out after
+[AstroPaper](https://github.com/satnaing/astro-paper) (MIT, Sat Naing), ported to plain CSS on the brand tokens in
+`src/styles/reading.css`: one reading column, breadcrumb, previous/next, related posts, archives by year and month,
+`#tag` chips, a reading progress bar, heading links and code copy. The home page and its generative hero are not
+restyled.
+
     npm ci
     npm run build      # → dist/ (public build values come from deploy/delivery.json)
 

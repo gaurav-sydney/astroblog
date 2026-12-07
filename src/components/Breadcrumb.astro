@@ -1,0 +1,14 @@
+---
+// The breadcrumb on reading pages (M4 C1), after AstroPaper's: Home » … » this page. The separators are drawn by CSS,
+// so the trail's text is only the names (a post's trail also feeds its BreadcrumbList in the seo capability).
+import type { Crumb } from '../lib/seo';
+interface Props { trail: Crumb[] }
+const { trail } = Astro.props;
+---
+<nav class="crumbs app-layout" aria-label="Breadcrumb">
+  <ol>
+    {trail.map((c, i) => (
+      <li>{i < trail.length - 1 ? <a href={c.path}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+    ))}
+  </ol>
+</nav>

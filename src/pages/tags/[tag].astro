@@ -1,7 +1,10 @@
 ---
+// One tag's issues (M4 C4), after AstroPaper's tag page: newest first, as cards.
 import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
 import PostList from '../../components/PostList.astro';
-import { published, tagIndex, type Post } from '../../lib/related';
+import { published, tagIndex, tagPath, type Post } from '../../lib/related';
+import '../../styles/reading.css';
 
 export async function getStaticPaths() {
   return tagIndex(await published()).map(({ tag, posts }) => ({ params: { tag }, props: { posts } }));
@@ -9,18 +12,14 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const { posts } = Astro.props as { posts: Post[] };
 ---
-<Base title={`Tagged “${tag}”`} description={`Issues of the AutomationWorker journal filed under ${tag}.`}>
-  <section class="wrap page">
-    <p class="back"><a href="/tags/">All tags</a></p>
-    <h1>Tagged “{tag}”</h1>
-    <p class="lede">{posts.length} {posts.length === 1 ? 'issue' : 'issues'}, newest first.</p>
-    <div data-tag-posts={tag}><PostList posts={posts} /></div>
-  </section>
+<Base title={`Tag: ${tag}`} description={`Issues of the AutomationWorker journal tagged ${tag}.`}>
+  <Breadcrumb trail={[{ name: 'Home', path: '/' }, { name: 'Tags', path: '/tags/' }, { name: tag!, path: tagPath(tag!) }]} />
+  <div class="app-layout app-main">
+    <h1 id="page-h">Tag: <span class="tag-name">#{tag}</span></h1>
+    <p class="page-desc">All {posts.length} {posts.length === 1 ? 'issue' : 'issues'} tagged “{tag}”, newest first.</p>
+    <div data-tag-posts={tag}><PostList posts={posts} level="h2" /></div>
+  </div>
 </Base>
 <style>
-  .page { padding-top: 48px; padding-bottom: 64px; }
-  .back { margin: 0 0 10px; font-size: 0.9rem; }
-  .back a { color: var(--teal-ink); }
-  h1 { font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 10px; overflow-wrap: anywhere; }
-  .lede { color: var(--muted); margin: 0 0 28px; }
+  .tag-name { color: var(--teal-ink); }
 </style>

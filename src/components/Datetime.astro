@@ -1,0 +1,14 @@
+---
+// Date line after AstroPaper's Datetime: a calendar icon, the date, then optional extras (reading time, issue).
+import { formatDate } from '../lib/related';
+interface Props { date: Date; updated?: Date; extra?: string[] }
+const { date, updated, extra = [] } = Astro.props;
+const shown = updated && updated > date ? updated : date;
+---
+<p class="datetime">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2" /><path d="M16 3v4M8 3v4M4 11h16" /></svg>
+  {updated && updated > date && <span class="sr">Updated:</span>}
+  <time datetime={shown.toISOString().slice(0, 10)}>{formatDate(shown)}</time>
+  {extra.map((e) => <><span class="sep" aria-hidden="true">·</span><span set:html={e} /></>)}
+  <slot />
+</p>

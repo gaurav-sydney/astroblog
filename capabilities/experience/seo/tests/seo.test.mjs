@@ -108,7 +108,7 @@ test("M4 C11: each post page carries one BreadcrumbList matching its breadcrumb 
     const html = read(DIST, `posts/${p.id}/index.html`);
     const lists = jsonld(html).filter((d) => d["@type"] === "BreadcrumbList");
     assert.equal(lists.length, 1, `${p.id}: one BreadcrumbList`);
-    const nav = html.match(/<nav class="crumbs"[^>]*>([\s\S]*?)<\/nav>/)[1];
+    const nav = html.match(/<nav class="crumbs[^"]*"[^>]*>([\s\S]*?)<\/nav>/)[1];
     const shown = [...nav.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => ({
       name: decode(m[1].replace(/<[^>]+>/g, "").trim()),
       item: new URL((m[1].match(/href="([^"]+)"/) || [])[1] || `/posts/${p.id}/`, SITE).href,

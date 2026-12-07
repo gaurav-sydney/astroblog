@@ -36,7 +36,7 @@ export function checkReading(out, posts) {
   for (const [i, p] of posts.entries()) {
     const html = read(`posts/${p.id}/index.html`);
     // C1 breadcrumb: Home → Journal → title
-    const crumbs = html.match(/<nav class="crumbs"[^>]*aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/);
+    const crumbs = html.match(/<nav class="crumbs[^"]*"[^>]*aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/);
     assert.ok(crumbs, `${p.id}: no breadcrumb`);
     assert.deepEqual(hrefs(crumbs[1]), ["/", "/archive/"], `${p.id}: breadcrumb links Home and Journal`);
     assert.ok(decode(crumbs[1].replace(/<[^>]+>/g, "")).includes(p.title), `${p.id}: the breadcrumb ends with the title`);
