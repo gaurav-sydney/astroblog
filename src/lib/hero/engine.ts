@@ -184,6 +184,12 @@ export function renderable(text: string): boolean {
   }
 }
 
+// Writes happen only when the reader asked for one (the prompt says so; this enforces it). A read question such as
+// "What's on at the community group?" must never start a sign-up or an enquiry, even if the model reaches for one.
+const WRITE_TOOLS = new Set(["partner_action", "journal_signup"]);
+const WRITE_INTENT = /\b(subscrib\w*|sign\s*(me\s*)?up|newsletter|enquir\w*|inquir\w*|contact|message|send|join|register|book|apply|email me)\b/i;
+export const asksToWrite = (turn: Pick<Turn, "question" | "context">) => WRITE_INTENT.test(`${turn.question} ${turn.context || ""}`);
+
 const NOT_A_PAGE = "Your last reply was not an OpenUI Lang program, so the page would be empty. Reply again with only the program: " +
   "no prose, no Markdown and no code fences. The first line is root = Col([...]); use the tool results you already have.";
 
@@ -237,8 +243,10 @@ async function modelAnswer(engine: Engine, turn: Turn, prompt: string, host: Too
     }
     messages.push({ role: "assistant", content: result.text || null, tool_calls: result.calls });
     for (const call of result.calls) {
-      const output = await runTool(call.function.name, safeJson(call.function.arguments), host, (state, label, detail) =>
-        emit({ type: "tool", id: call.id, name: call.function.name, label, state, detail }));
+      const output = WRITE_TOOLS.has(call.function.name) && !asksToWrite(turn)
+        ? { refused: "The reader did not ask for a sign-up, an enquiry or any other change. Nothing was sent. Answer their question from what you have read." }
+        : await runTool(call.function.name, safeJson(call.function.arguments), host, (state, label, detail) =>
+          emit({ type: "tool", id: call.id, name: call.function.name, label, state, detail }));
       messages.push({ role: "tool", tool_call_id: call.id, content: JSON.stringify(output).slice(0, 12000) });
     }
   }
