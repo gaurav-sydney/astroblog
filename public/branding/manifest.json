@@ -1,0 +1,224 @@
+{
+  "source": "AutomationWorker AW Logo Variations Board(1).png",
+  "source_dimensions": [
+    1536,
+    1024
+  ],
+  "version": "2.0",
+  "method": "exact board crops plus clearly labelled raster derivatives",
+  "regions": {
+    "logo-primary-light": {
+      "category": "logos",
+      "xyxy": [
+        65,
+        120,
+        741,
+        199
+      ]
+    },
+    "logo-primary-dark": {
+      "category": "logos",
+      "xyxy": [
+        836,
+        118,
+        1474,
+        190
+      ]
+    },
+    "logo-mono-navy": {
+      "category": "logos",
+      "xyxy": [
+        68,
+        271,
+        740,
+        350
+      ]
+    },
+    "logo-mono-white": {
+      "category": "logos",
+      "xyxy": [
+        839,
+        272,
+        1465,
+        347
+      ]
+    },
+    "logo-with-tagline-automation-orchestration-ai": {
+      "category": "logos",
+      "xyxy": [
+        52,
+        410,
+        507,
+        498
+      ]
+    },
+    "logo-with-tagline-build-automate-operate": {
+      "category": "logos",
+      "xyxy": [
+        560,
+        408,
+        1040,
+        505
+      ]
+    },
+    "logo-compact": {
+      "category": "logos",
+      "xyxy": [
+        1101,
+        422,
+        1520,
+        498
+      ]
+    },
+    "aw-teal": {
+      "category": "marks",
+      "xyxy": [
+        72,
+        122,
+        265,
+        199
+      ]
+    },
+    "aw-navy": {
+      "category": "marks",
+      "xyxy": [
+        77,
+        269,
+        267,
+        344
+      ]
+    },
+    "aw-white": {
+      "category": "marks",
+      "xyxy": [
+        837,
+        273,
+        1024,
+        338
+      ]
+    },
+    "icon-white": {
+      "category": "icons",
+      "xyxy": [
+        52,
+        614,
+        158,
+        718
+      ]
+    },
+    "icon-teal": {
+      "category": "icons",
+      "xyxy": [
+        187,
+        614,
+        293,
+        718
+      ]
+    },
+    "icon-navy": {
+      "category": "icons",
+      "xyxy": [
+        322,
+        614,
+        427,
+        719
+      ]
+    },
+    "icon-blue-teal": {
+      "category": "icons",
+      "xyxy": [
+        456,
+        614,
+        560,
+        719
+      ]
+    },
+    "favicon-board-reference": {
+      "category": "icons",
+      "xyxy": [
+        643,
+        608,
+        734,
+        700
+      ]
+    },
+    "og-board-reference": {
+      "category": "social",
+      "xyxy": [
+        38,
+        803,
+        700,
+        1007
+      ]
+    }
+  },
+  "assets": [
+    "README.md",
+    "astro/head.astro",
+    "astro/usage.md",
+    "favicon/apple-touch-icon.png",
+    "favicon/favicon-128.png",
+    "favicon/favicon-16.png",
+    "favicon/favicon-180.png",
+    "favicon/favicon-192.png",
+    "favicon/favicon-256.png",
+    "favicon/favicon-32.png",
+    "favicon/favicon-48.png",
+    "favicon/favicon-512.png",
+    "favicon/favicon-64.png",
+    "favicon/favicon-compact-128.png",
+    "favicon/favicon-compact-16.png",
+    "favicon/favicon-compact-256.png",
+    "favicon/favicon-compact-32.png",
+    "favicon/favicon-compact-48.png",
+    "favicon/favicon-compact-512.png",
+    "favicon/favicon-compact-64.png",
+    "favicon/favicon-compact.ico",
+    "favicon/favicon.ico",
+    "icons/favicon-board-reference-source-exact.png",
+    "icons/icon-blue-teal-512.png",
+    "icons/icon-blue-teal-source-exact.png",
+    "icons/icon-blue-teal-transparent.png",
+    "icons/icon-navy-512.png",
+    "icons/icon-navy-source-exact.png",
+    "icons/icon-navy-transparent.png",
+    "icons/icon-teal-512.png",
+    "icons/icon-teal-source-exact.png",
+    "icons/icon-teal-transparent.png",
+    "icons/icon-white-source-exact.png",
+    "logos/logo-compact-source-exact.png",
+    "logos/logo-compact-transparent-2x.png",
+    "logos/logo-compact-transparent.png",
+    "logos/logo-mono-navy-source-exact.png",
+    "logos/logo-mono-navy-transparent-2x.png",
+    "logos/logo-mono-navy-transparent.png",
+    "logos/logo-mono-white-source-exact.png",
+    "logos/logo-mono-white-transparent-2x.png",
+    "logos/logo-mono-white-transparent.png",
+    "logos/logo-primary-dark-source-exact.png",
+    "logos/logo-primary-dark-transparent-2x.png",
+    "logos/logo-primary-dark-transparent.png",
+    "logos/logo-primary-light-source-exact.png",
+    "logos/logo-primary-light-transparent-2x.png",
+    "logos/logo-primary-light-transparent.png",
+    "logos/logo-with-tagline-automation-orchestration-ai-source-exact.png",
+    "logos/logo-with-tagline-automation-orchestration-ai-transparent-2x.png",
+    "logos/logo-with-tagline-automation-orchestration-ai-transparent.png",
+    "logos/logo-with-tagline-build-automate-operate-source-exact.png",
+    "logos/logo-with-tagline-build-automate-operate-transparent-2x.png",
+    "logos/logo-with-tagline-build-automate-operate-transparent.png",
+    "marks/aw-navy-source-exact.png",
+    "marks/aw-navy-transparent-2x.png",
+    "marks/aw-navy-transparent.png",
+    "marks/aw-teal-source-exact.png",
+    "marks/aw-teal-transparent-2x.png",
+    "marks/aw-teal-transparent.png",
+    "marks/aw-white-source-exact.png",
+    "marks/aw-white-transparent-2x.png",
+    "marks/aw-white-transparent.png",
+    "preview.png",
+    "reference/approved-concept-4-board.png",
+    "social/og-board-reference-source-exact.png",
+    "social/og-default-1200x630.png"
+  ]
+}
