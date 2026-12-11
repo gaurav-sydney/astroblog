@@ -223,6 +223,11 @@ test("the bridge shares only the journal's reads, with every caller, and they ru
   }
   const found = (await run(reg, "search_posts", { query: "what an agent needs from a website" })).result;
   assert.ok(found.results.some((r) => r.id === POST));
+  // The bridge frame has no subscribe form: a caller is told where to subscribe, never that it is not connected.
+  withForm(false);
+  const list = (await run(reg, "list_posts", {})).result;
+  withForm(true);
+  assert.deepEqual(list.subscribe, { how: "Readers subscribe on the home page: https://automationworker.io/#subscribe" });
 });
 
 test("with no Brevo form on the page (the live state today) subscribe refuses with the contact address", async () => {
