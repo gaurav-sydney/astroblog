@@ -12,8 +12,8 @@ stays at the root, because Astro needs `src/` and `public/` there; bundles point
 
 ## For Open Agentic Web challenge judges
 
-**Live site:** https://automationworker.io. Open it, then press **Chat** in the header. No key is needed to start;
-add your own key under ⚙ for the full agent.
+**Live site:** https://automationworker.io. The home-page hero answers without a key. For the agent network, press
+**Chat** in the header and connect a provider under ⚙ (Connect with Otari or OpenRouter, or paste your own key).
 
 AutomationWorker is a static Astro journal that publishes an agent network any browser can run. Its assistant
 answers from the journal's own posts, and, after the reader agrees on a consent card, asks the agents of two
