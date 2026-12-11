@@ -15,6 +15,7 @@ const NETWORK_NAME = "automation_worker_assistant";
 const BASE = "http://localhost:8080";
 const CALL_BUDGET = 16000;
 const POST = "the-agentic-web";
+const LIBRARIAN = "journal_librarian";
 const BREVO = "https://example.sibforms.com/serve/TEST-FORM";
 
 const { ActionRegistry } = await import(new URL("runtime/actions.js", SITE));
@@ -99,7 +100,10 @@ test("the network is valid, grounded, calls only its two declared partners and s
   const partners = JSON.parse(await readFile(new URL("aw/partners.json", SITE), "utf8"));
   assert.deepEqual([...loaded.manifest.allowed_peers].sort(), Object.values(partners).map((p) => p.origin).sort());
   const front = loaded.config.tools.find((t) => t.name === loaded.network.findFrontMan());
-  assert.deepEqual([...front.tools].sort(), Object.values(partners).map((p) => p.network_url).sort());
+  assert.deepEqual(front.tools.filter((t) => t.startsWith("https://")).sort(), Object.values(partners).map((p) => p.network_url).sort());
+  // The spec's two-agent network: the front agent hands journal questions to an internal specialist.
+  assert.deepEqual(front.tools.filter((t) => !t.startsWith("https://")), [LIBRARIAN]);
+  assert.ok(loaded.network.getAgentSpec(LIBRARIAN).instructions.includes("Never call website_subscribe."));
   assert.equal(loaded.manifest.llm_router.base_url, "https://api.otari.ai/api/v1");
   assert.equal(loaded.config.llm_config.model_name, "alibaba/qwen3.8-flash");
   assert.equal(loaded.manifest.agent_mcp.available, false);
@@ -174,6 +178,51 @@ test("subscribe is hidden from the model without a confirmation callback", async
   const table = await buildToolTable(ctx, loaded.network.getAgentSpec(ctx.frontMan), [], null);
   assert.equal(table.toolByName.get("website_subscribe"), undefined);
   assert.ok(table.toolByName.get("website_list_posts"));
+});
+
+test("the front agent asks the journal librarian, which searches the posts and answers with their links", async () => {
+  const loaded = await load();
+  const reg = await registry();
+  const model = new ScriptedModel([
+    { tool: LIBRARIAN, arguments: { request: "what an agent needs from a website" } },
+    { tool: "website_search_posts", arguments: { query: "what an agent needs from a website" } },
+    { text: `The agentic web: ${content.posts.find((p) => p.id === POST).url}` },
+    { text: "The journal covers it in The agentic web." },
+  ]);
+  const ctx = context(loaded, reg, model, async () => true);
+  const result = await runAgent(ctx, ctx.frontMan, "What does an agent need from a website?", null, []);
+  assert.ok(model.toolNames(0).includes(LIBRARIAN));
+  assert.ok(model.toolNames(1).includes("website_search_posts"));
+  assert.equal(model.toolResults(2)[0].status, "succeeded");
+  assert.match(JSON.stringify(model.calls[3].messages), /posts\/the-agentic-web/);
+  assert.match(result.text, /The agentic web/);
+});
+
+test("the bridge shares only the journal's reads, with every caller, and they run in a calling site's network", async () => {
+  const loaded = await load();
+  const bridgeManifest = JSON.parse(await readFile(new URL("bridge/agent-manifest.json", SITE), "utf8"));
+  assert.equal(bridgeManifest.actions.module, "./bridge-actions.js");
+  assert.deepEqual(bridgeManifest.networks.map((n) => n.name), [NETWORK_NAME]);
+  const { registerActions: registerBridgeActions } = await import(new URL("bridge/bridge-actions.js", SITE));
+  const reg = new ActionRegistry();
+  await registerBridgeActions({ register: reg.register.bind(reg, scope) });
+  const shared = [...reg.entries.values()];
+  assert.deepEqual(shared.map((e) => e.name).sort(), ["list_posts", "read_post", "search_posts"]);
+  for (const entry of shared) {
+    assert.equal(entry.effect, "read");
+    assert.equal(entry.availability, "bridge");
+    assert.deepEqual(entry.callerOrigins, ["*"]);
+  }
+  const ctx = { ...context(loaded, reg, new ScriptedModel([]), undefined), isTop: false };
+  for (const agent of [ctx.frontMan, LIBRARIAN]) {
+    const table = await buildToolTable(ctx, loaded.network.getAgentSpec(agent), [], null);
+    for (const name of ["website_list_posts", "website_read_post", "website_search_posts"]) {
+      assert.ok(table.toolByName.get(name), `${agent} lacks ${name} for a caller`);
+    }
+    assert.equal(table.toolByName.get("website_subscribe"), undefined);
+  }
+  const found = (await run(reg, "search_posts", { query: "what an agent needs from a website" })).result;
+  assert.ok(found.results.some((r) => r.id === POST));
 });
 
 test("with no Brevo form on the page (the live state today) subscribe refuses with the contact address", async () => {

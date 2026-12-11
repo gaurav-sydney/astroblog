@@ -10,6 +10,44 @@ names the domains, each domain lists its capabilities, and each capability is a 
 (`capabilities/<domain>/<capability>/`) with its manifest, features, integrations, tests and evidence. The Astro app
 stays at the root, because Astro needs `src/` and `public/` there; bundles point to its files.
 
+## For Open Agentic Web challenge judges
+
+**Live site:** https://automationworker.io. Open it, then press **Chat** in the header. No key is needed to start;
+add your own key under ⚙ for the full agent.
+
+AutomationWorker is a static Astro journal that publishes an agent network any browser can run. Its assistant
+answers from the journal's own posts, and, after the reader agrees on a consent card, asks the agents of two
+community WordPress sites (Wentworth Point Community Group and Wentworth Point Sports Club) for their public facts.
+Those two sites were agentified with the reusable kit in this repo, `kits/wordpress-agentify/`. No server runs
+the network: it runs in the reader's browser on the reader's own key, with hosted Otari as the default router.
+
+| Spec requirement | Evidence |
+| --- | --- |
+| Public conforming network file | [`/automation_worker_assistant.network.json`](https://automationworker.io/automation_worker_assistant.network.json), built from `public/automation_worker_assistant.hocon` |
+| Manifest and discovery | [`/agent-manifest.json`](https://automationworker.io/agent-manifest.json), [`/agent-mcp.json`](https://automationworker.io/agent-mcp.json), [`/links.json`](https://automationworker.io/links.json), [`/.well-known/nsdeploy.json`](https://automationworker.io/.well-known/nsdeploy.json) |
+| Browser runtime | [`/runtime/`](https://automationworker.io/runtime/index.js): the agentic-web reference runtime with the kit's declared patches (`kits/wordpress-agentify/runtime-patches/patches.json`) |
+| Interaction interface and key settings | The **Chat** drawer, with ⚙ settings for provider, model and key; the key stays in the browser |
+| Two-agent network, internal call | `automation_worker_guide` (front agent) hands journal questions to `journal_librarian` |
+| Grounded capabilities | `website_list_posts`, `website_search_posts`, `website_read_post` over the published posts (`public/site-actions.js`, `public/page.js`) |
+| Calling other agentic websites | The WPCG and WPSC networks, called only after a consent card; `peer_policy` is `closed` with exactly those two origins in `allowed_peers` |
+| Being called by other agentic websites | `public/bridge/` shares the three journal reads with any caller; the newsletter sign-up is never shared |
+| Consented writes | `website_subscribe` asks the reader in a browser dialog first; partner sign-ups and enquiries open the partner's own window, where the reader types their details |
+
+The generative hero on the home page is an extension beyond the spec, in the spirit of its CRUSE generative-interface
+extension: it composes the answer page with OpenUI and can fall back to the site's capped engine. The spec path is
+the Chat.
+
+**How to verify**
+
+1. In the Chat, ask "What has the journal written about what an agent needs from a website?": the guide asks
+   `journal_librarian`, which searches and reads the posts and links them.
+2. Ask "What's on at the community group?": a consent card names the partner site before anything is sent.
+3. Check another site can call this one:
+   `node <agentic-web>/skills/agentify-website/scripts/check_partner.mjs https://automationworker.io/automation_worker_assistant`
+4. Run the repo's own checks: `npm ci && npm run build && node tests/run.mjs`. The contract tests run the network
+   through the real runtime with a scripted model
+   (`capabilities/experience/site-assistant/tests/agentified.test.mjs`).
+
 ## Map
 
 | Path | What it holds | State |
@@ -93,11 +131,15 @@ component library and the site's rules (the build runs it; `--check` reports dri
 **The chat** is the agentic-web runtime's drawer, opened only by the header's **Chat** button. It is built from the
 FRACTEDGE agent assistant factory (`capabilities/experience/site-assistant/assistant.yaml`) and runs on the reader's
 own key, with the journal tools (`website_list_posts`, `website_read_post`, `website_search_posts`,
-`website_subscribe`) and the same two partner networks.
+`website_subscribe`) and the same two partner networks. Its front agent, `automation_worker_guide`, hands journal
+questions to an internal specialist, `journal_librarian`.
 
 - Network: `https://automationworker.io/automation_worker_assistant` (source `public/automation_worker_assistant.hocon`,
   manifest `public/agent-manifest.json`; regenerate, never hand-edit, the `.network.json`).
 - Partners: `public/aw/partners.json`, kept in sync by `scripts/agent-sync.mjs`.
+- Callers: other agent sites that run this network get the journal reads through `public/bridge/bridge-actions.js`,
+  which `public/bridge/agent-manifest.json` names. The skill's `build_network.mjs` rewrites that manifest without the
+  module, so after regenerating, copy back only the `.network.json` (the contract gate checks the bridge).
 - `public/runtime/` is the agentic-web reference runtime with the kit's declared patches applied
   (`kits/wordpress-agentify/runtime-patches/patches.json`): provider errors inside a stream are shown, empty answers say
   so, and each surface shows its own partner window prompt. They are offered upstream; drop each once upstream has it.
