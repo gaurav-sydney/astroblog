@@ -25,11 +25,17 @@ const live = BREVO_FORM_ACTION.startsWith('https://');
 </section>
 <style>
   .subscribe { padding: 40px 0; }
-  .subscribe h2 { font-size: 2rem; margin: 10px 0 8px; }
+  .subscribe h2 { font-size: clamp(1.8rem, 3vw, 2.25rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 10px 0 10px; }
+  /* Home: a two-column band, words left, form right (Paper redesign, Dec 2026). */
+  .subscribe:not(.compact) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); column-gap: 64px; align-items: center; padding: 72px 0; }
+  .subscribe:not(.compact) > * { grid-column: 1; }
+  .subscribe:not(.compact) > form, .subscribe:not(.compact) > p:has(.btn) { grid-column: 2; grid-row: 2; align-self: end; max-width: none; }
+  .subscribe:not(.compact) > form + .fine { grid-column: 2; grid-row: 3; align-self: start; }
+  @media (max-width: 900px) { .subscribe:not(.compact) { grid-template-columns: minmax(0, 1fr); padding: 48px 0; } .subscribe:not(.compact) > * { grid-column: 1 !important; grid-row: auto !important; } }
   .compact h2 { font-size: 1.4rem; }
   .lede { color: inherit; opacity: .8; margin: 0 0 20px; max-width: 520px; }
   .sub-form { display: flex; gap: 10px; flex-wrap: wrap; max-width: 520px; }
-  .sub-form input[type=email] { flex: 1 1 240px; min-width: 0; font: 16px var(--body); padding: 13px 14px; border-radius: 6px;
+  .sub-form input[type=email] { flex: 1 1 240px; min-width: 0; font: 16px var(--body); padding: 13px 14px; border-radius: 10px;
     border: 1px solid var(--line); background: #fff; color: var(--charcoal); }
   .sub-form input[type=email]:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
   .fine { font-size: 13px; opacity: .65; margin-top: 10px; }

@@ -5,7 +5,9 @@ import Subscribe from '../components/Subscribe.astro';
 import GenerativeHero from '../components/hero/GenerativeHero.tsx';
 import partners from '../../public/aw/partners.json';
 import '../styles/hero.css';
+import { postPath, readingTime, tagPath } from '../lib/related';
 const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const [lead, ...rest] = posts;
 const fmt = (d: Date) => d.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
 const ABOUT: Record<string, { name: string; what: string }> = {
   wpcg: { name: 'Wentworth Point Community Group', what: 'Events, the local business directory, community news and its newsletter.' },
@@ -42,40 +44,77 @@ const chips = [
   </section>
 
   <section id="journal" class="wrap journal" aria-labelledby="journal-heading">
-    <h2 id="journal-heading">Field notes</h2>
+    <header class="section-head">
+      <div>
+        <span class="marker" aria-hidden="true"></span>
+        <h2 id="journal-heading">Field notes</h2>
+      </div>
+      <p class="label">{posts.length} issues · newest first</p>
+    </header>
     <p class="section-lede">Experiments in automating real work, with what worked and what is not yet verified.</p>
-    <div class="journal-list">
-      {posts.map((p, i) => (
-        <article class:list={['entry', { lead: i === 0 }]}>
-          <a href={`/posts/${p.id}/`}>
-            <p class="meta">Issue {p.data.issue} <span aria-hidden="true">/</span> {fmt(p.data.date)}</p>
-            <h3>{p.data.title}</h3>
+
+    {lead && (
+      <article class="lead-issue">
+        <div class="lead-num">
+          <p class="label accent">Latest issue</p>
+          <p class="num" aria-hidden="true">{lead.data.issue}</p>
+          <p class="label"><time datetime={lead.data.date.toISOString().slice(0, 10)}>{fmt(lead.data.date)}</time> · {readingTime(lead.body ?? '')}</p>
+        </div>
+        <div class="lead-body">
+          <h3><a href={postPath(lead)}><span class="sr">Issue {lead.data.issue}: </span>{lead.data.title}</a></h3>
+          <p class="excerpt">{lead.data.excerpt}</p>
+          <div class="lead-actions">
+            <a class="btn" href={postPath(lead)} aria-hidden="true" tabindex="-1">Read issue {lead.data.issue} →</a>
+            <ul class="tags" aria-label="Tags">{lead.data.tags.map((t) => <li><a href={tagPath(t)} rel="tag">#{t}</a></li>)}</ul>
+          </div>
+        </div>
+      </article>
+    )}
+
+    <ol class="issue-index" aria-label="Earlier issues">
+      {rest.map((p) => (
+        <li class="row">
+          <span class="row-num">№ {String(p.data.issue).padStart(2, '0')}</span>
+          <div class="row-main">
+            <h3><a href={postPath(p)}>{p.data.title}</a></h3>
             <p class="excerpt">{p.data.excerpt}</p>
-          </a>
-        </article>
+          </div>
+          <span class="row-tags">{p.data.tags.slice(0, 2).map((t) => `#${t}`).join(' ')}</span>
+          <time class="row-date" datetime={p.data.date.toISOString().slice(0, 10)}>{fmt(p.data.date)}</time>
+        </li>
       ))}
-    </div>
+    </ol>
+    <p class="more"><a href="/archive/">All {posts.length} issues in the archive →</a> <a class="label" href="/tags/">Browse by tag</a></p>
   </section>
 
   <section id="connected" class="connected" aria-labelledby="connected-heading">
-    <div class="wrap">
-      <h2 id="connected-heading">Two community sites, one consented conversation</h2>
-      <p class="section-lede">Both are WordPress sites agentified with a reusable kit. Their agents answer in your browser, only after you allow it, and anything you send them goes through their own window.</p>
-      <div class="nodes">
-        {Object.entries(partners).map(([key, p]) => (
-          <article class="node">
-            <h3>{ABOUT[key]?.name ?? p.label}</h3>
-            <p>{ABOUT[key]?.what}</p>
-            <p class="shares">Shares {[...p.reads, ...p.writes].map((a) => a.replace(/_/g, ' ')).join(', ')}</p>
-            <a class="host" href={`${p.origin}/`} rel="noopener">{new URL(p.origin).host}</a>
-          </article>
-        ))}
-        <article class="node hub">
-          <h3>AutomationWorker</h3>
-          <p>This journal: answers from its own posts and composes the page around your question.</p>
-          <a class="host" href="/agent-manifest.json">agent-manifest.json</a>
-        </article>
+    <div class="wrap connected-inner">
+      <div class="connected-intro">
+        <p class="label accent">Agentic web · live network</p>
+        <h2 id="connected-heading">Two community sites, one consented conversation</h2>
+        <p class="section-lede">Both are WordPress sites agentified with a reusable kit. Their agents answer in your browser, only after you allow it, and anything you send them goes through their own window.</p>
       </div>
+      <ul class="nodes">
+        {Object.entries(partners).map(([key, p]) => (
+          <li class="node">
+            <span class="node-kind">Node</span>
+            <div class="node-main">
+              <h3>{ABOUT[key]?.name ?? p.label}</h3>
+              <p>{ABOUT[key]?.what}</p>
+              <p class="shares">Shares {[...p.reads, ...p.writes].map((a) => a.replace(/_/g, ' ')).join(', ')}</p>
+            </div>
+            <a class="host" href={`${p.origin}/`} rel="noopener">{new URL(p.origin).host} ↗</a>
+          </li>
+        ))}
+        <li class="node hub">
+          <span class="node-kind">Hub</span>
+          <div class="node-main">
+            <h3>AutomationWorker</h3>
+            <p>This journal: answers from its own posts and composes the page around your question.</p>
+          </div>
+          <a class="host" href="/agent-manifest.json">agent-manifest.json ↗</a>
+        </li>
+      </ul>
     </div>
   </section>
 
@@ -93,31 +132,67 @@ const chips = [
   @media (prefers-reduced-motion: reduce) { .hero-wave { animation: none; } }
   .hero h1 { color: var(--white); font-size: clamp(2.4rem, 5.4vw, 4.2rem); line-height: 1.04; letter-spacing: -0.035em; max-width: 16ch; margin: 0 0 18px; overflow-wrap: break-word; min-width: 0; }
   .lede { font-size: 1.15rem; line-height: 1.6; color: rgba(241, 245, 249, .78); max-width: 58ch; margin: 0 0 32px; }
-  .journal { padding-top: 88px; padding-bottom: 72px; }
-  .journal h2, .connected h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); margin: 0 0 8px; }
-  .section-lede { color: var(--muted); max-width: 60ch; margin: 0 0 28px; }
-  .journal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
-  .entry { border-top: 1px solid var(--line); }
-  .entry.lead { grid-column: 1 / -1; }
-  .entry a { display: block; padding: 24px 0 26px; color: inherit; text-decoration: none; }
-  .entry h3 { font-size: 1.35rem; line-height: 1.25; margin: 6px 0 8px; letter-spacing: -0.015em; }
-  .entry.lead h3 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
-  .entry .excerpt { color: var(--muted); margin: 0; max-width: 68ch; }
-  .entry a:hover h3 { color: var(--teal-ink); }
-  .meta { font-size: 0.875rem; color: var(--muted); margin: 0; }
+  /* Field notes: an editorial index (Paper redesign, Dec 2026). Brand tokens only. */
+  .label { font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+  .label.accent { color: var(--teal-ink); }
+  a.label { text-decoration: none; }
+  a.label:hover { color: var(--teal-ink); }
+  .journal { padding-top: 96px; padding-bottom: 72px; }
+  .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid var(--ink); }
+  .section-head .marker { margin-bottom: 14px; }
+  .journal h2, .connected h2 { font-size: clamp(2rem, 3.6vw, 3rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; margin: 0; }
+  .section-lede { color: var(--muted); max-width: 60ch; margin: 18px 0 0; }
+  .lead-issue { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; padding: 48px 0 56px; }
+  .lead-num .num { font: 800 clamp(6rem, 11vw, 8.75rem)/0.9 var(--display); letter-spacing: -0.06em; color: var(--ink); margin: 10px 0 12px; }
+  .lead-body { padding-top: 26px; min-width: 0; }
+  .lead-body h3 { font-size: clamp(2rem, 3.8vw, 3.25rem); line-height: 1.05; letter-spacing: -0.035em; margin: 0 0 20px; max-width: 20ch; }
+  .lead-body h3 a { color: inherit; text-decoration: none; }
+  .lead-body h3 a:hover { color: var(--teal-ink); }
+  .lead-body .excerpt { font-size: 1.2rem; line-height: 1.6; color: var(--muted); max-width: 62ch; margin: 0; }
+  .lead-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 28px; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; }
+  .tags a { font: 500 0.8rem/1 var(--mono); color: var(--ink); text-decoration: none; }
+  .tags a:hover { color: var(--teal-ink); }
+  .issue-index { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 200px 110px; align-items: baseline; gap: 32px; padding: 28px 0; border-bottom: 1px solid var(--line); position: relative; }
+  .row-num, .row-date, .row-tags { font: 500 0.8rem/1.4 var(--mono); color: var(--muted); }
+  .row-num { color: var(--teal-ink); }
+  .row-date { text-align: right; font-weight: 400; }
+  .row h3 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 8px; }
+  .row h3 a { color: inherit; text-decoration: none; }
+  .row h3 a::after { content: ''; position: absolute; inset: 0; } /* the whole row is the link */
+  .row:hover h3 { color: var(--teal-ink); }
+  .row .excerpt { color: var(--muted); margin: 0; max-width: 68ch; }
+  .more { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin: 28px 0 0; }
+  .more > a:first-child { font-weight: 600; text-decoration: none; }
   .connected { background: var(--paper-2); padding: 80px 0; }
-  .nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .node { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; display: flex; flex-direction: column; gap: 8px; }
-  .node.hub { background: var(--night); color: var(--mist); border-color: var(--night); }
-  .node.hub h3 { color: var(--white); }
-  .node h3 { margin: 0; font-size: 1.15rem; }
-  .node p { margin: 0; color: inherit; }
-  .node .shares { font-size: 0.875rem; color: var(--muted); }
-  .node.hub p { color: rgba(241, 245, 249, .78); }
-  .host { margin-top: auto; font-size: 0.875rem; }
-  .node.hub .host { color: var(--mint); }
+  .connected-inner { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 64px; }
+  .connected h2 { font-size: clamp(1.8rem, 3vw, 2.25rem); line-height: 1.1; margin: 14px 0 0; }
+  .connected .section-lede { margin-top: 14px; }
+  .nodes { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+  .node { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: baseline; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .node:last-child { border-bottom: 0; }
+  .node-kind { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-ink); }
+  .hub .node-kind { color: var(--ink); font-weight: 700; }
+  .node h3 { margin: 0 0 6px; font-size: 1.25rem; }
+  .node p { margin: 0; color: var(--muted); }
+  .node .shares { font-size: 0.875rem; margin-top: 6px; }
+  .host { grid-column: 2; font: 500 0.8rem/1.4 var(--mono); text-decoration: none; margin-top: -12px; overflow-wrap: anywhere; }
   @media (max-width: 900px) {
-    .journal-list, .nodes { grid-template-columns: minmax(0, 1fr); }
     .hero { padding: 44px 0 44px; }
+    .journal { padding-top: 64px; }
+    .lead-issue { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 32px 0 40px; }
+    .lead-body { padding-top: 0; }
+    .lead-num .num { font-size: 5rem; margin: 6px 0 8px; }
+    .row { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 22px 0; }
+    .row-num { order: -1; }
+    .row-tags { display: none; }
+    .row-date { text-align: left; }
+    .connected-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .node { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .host { grid-column: 1; margin-top: 0; }
+    .section-head { flex-direction: column; align-items: flex-start; }
+    .row h3 { font-size: 1.3rem; }
+    .lead-body .excerpt { font-size: 1.05rem; }
   }
 </style>
