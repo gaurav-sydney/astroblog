@@ -16,72 +16,87 @@ export async function getStaticPaths() {
   return all.map((post) => ({ params: { slug: post.id }, props: { post, all } }));
 }
 const { post, all } = Astro.props as { post: Post; all: Post[] };
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
 const minutes = readingTime(post.body ?? '');
 const { previous, next } = neighbours(post, all);
 const related = relatedPosts(post, all);
 const references = post.data.references ?? [];
 // C1: the trail the page shows; the seo capability renders the same trail as BreadcrumbList (C11).
 const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/archive/' }, { name: post.data.title, path: postPath(post) }];
-const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 ---
 <Base title={post.data.title} description={post.data.excerpt} type="article" image={post.data.image}
   post={{ title: post.data.title, excerpt: post.data.excerpt, date: post.data.date, tags: post.data.tags, updated: post.data.updated, breadcrumb: trail }}>
   <div class="progress" aria-hidden="true"><span id="read-progress"></span></div>
-  <Breadcrumb trail={trail} />
-  <div class="app-layout app-main">
-    <header>
-      <h1 class="post-title">{post.data.title}</h1>
-      <div class="post-meta">
-        <Datetime date={post.data.date} updated={post.data.updated}
-          extra={[`<span class="read-time">${minutes}</span>`, `Issue ${String(post.data.issue).padStart(3, '0')}`]}>
-          <span class="sep" aria-hidden="true">·</span><button type="button" class="ask-inline" data-open-conversation>✦ Ask about this issue</button>
-        </Datetime>
+  <header class="post-head">
+    <div class="post-grid">
+      <div class="post-col">
+        <Breadcrumb trail={trail} />
+        <p class="issue-label">Issue {String(post.data.issue).padStart(3, '0')}</p>
+        <h1 class="post-title">{post.data.title}</h1>
+        <p class="post-dek">{post.data.excerpt}</p>
+        <div class="post-meta">
+          <Datetime date={post.data.date} updated={post.data.updated} extra={[`<span class="read-time">${minutes}</span>`]}>
+            <span class="sep" aria-hidden="true">·</span><button type="button" class="ask-inline" data-open-conversation>Ask about this issue →</button>
+          </Datetime>
+          {post.data.tags.length > 0 && (
+            <ul class="tag-list post-tags" aria-label="Tags">
+              {post.data.tags.map((t) => <li><a class="tag-chip" href={tagPath(t)} rel="tag">{t}</a></li>)}
+            </ul>
+          )}
+        </div>
       </div>
-      <p class="post-dek">{post.data.excerpt}</p>
-    </header>
+    </div>
+  </header>
 
-    <article id="article" class="prose app-prose"><Content /></article>
-
-    <hr class="dash" />
-    {post.data.tags.length > 0 && (
-      <ul class="tag-list post-tags" aria-label="Tags">
-        {post.data.tags.map((t) => <li><a class="tag-chip" href={tagPath(t)} rel="tag">{t}</a></li>)}
-      </ul>
-    )}
-
-    {references.length > 0 && (
-      <section class="refs" aria-labelledby="refs-h" data-references>
-        <h2 id="refs-h">References</h2>
-        <ul>
-          {references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.label}</a></li>)}
-        </ul>
-      </section>
-    )}
-
-    <p><button type="button" class="to-top" id="to-top">↑ Back to top</button></p>
-    <hr class="dash" />
-
-    {(previous || next) && (
-      <nav class="pager" aria-label="More issues by date">
-        {previous && <a class="prev" rel="prev" href={postPath(previous)}><Fragment set:html={arrow('M15 6l-6 6 6 6')} /><span>Previous post<strong>{previous.data.title}</strong></span></a>}
-        {next && <a class="next" rel="next" href={postPath(next)}><span>Next post<strong>{next.data.title}</strong></span><Fragment set:html={arrow('M9 6l6 6-6 6')} /></a>}
+  <div class="post-grid post-body">
+    {toc.length > 1 ? (
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-label">On this page</p>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>)}</ol>
       </nav>
-    )}
+    ) : <div class="toc" aria-hidden="true"></div>}
+    <div class="post-col">
+      <article id="article" class="prose app-prose"><Content /></article>
 
-    {related.length > 0 && (
-      <>
-        <hr class="dash" />
-        <section class="related" aria-labelledby="related-h" data-related>
-          <h2 id="related-h">Related</h2>
-          <PostList posts={related} excerpt={false} />
-        </section>
-      </>
-    )}
+      {references.length > 0 && (
+        <>
+          <hr class="dash" />
+          <section class="refs" aria-labelledby="refs-h" data-references>
+            <h2 id="refs-h">References</h2>
+            <ul>
+              {references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.label}</a></li>)}
+            </ul>
+          </section>
+        </>
+      )}
 
-    <hr class="dash" />
-    <div class="prose"><Subscribe compact /></div>
+      <p class="top-line"><button type="button" class="to-top" id="to-top">↑ Back to top</button></p>
+      <div class="prose post-subscribe"><Subscribe compact /></div>
+    </div>
   </div>
+
+  {(previous || next || related.length > 0) && (
+    <section class="keep-reading" aria-labelledby="keep-h">
+      <div class="post-grid">
+        <div class="post-col">
+          <h2 id="keep-h" class="keep-label">Keep reading</h2>
+          {(previous || next) && (
+            <nav class="pager" aria-label="More issues by date">
+              {previous && <a class="prev" rel="prev" href={postPath(previous)}><span>← № {String(previous.data.issue).padStart(2, '0')} · Previous post<strong>{previous.data.title}</strong></span></a>}
+              {next && <a class="next" rel="next" href={postPath(next)}><span>№ {String(next.data.issue).padStart(2, '0')} · Next post →<strong>{next.data.title}</strong></span></a>}
+            </nav>
+          )}
+          {related.length > 0 && (
+            <section class="related" aria-labelledby="related-h" data-related>
+              <h3 id="related-h">Related</h3>
+              <PostList posts={related} excerpt={false} />
+            </section>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
 </Base>
 <script>
   // After AstroPaper: reading progress, # links on headings, back to top, and a Copy control on each code block.
@@ -102,6 +117,18 @@ const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="curre
     a.setAttribute('aria-label', `Link to “${h.textContent}”`);
     a.textContent = '#';
     h.append(a);
+  }
+
+  // On this page: mark the section being read.
+  const tocLinks = new Map([...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')].map((a) => [a.dataset.toc, a]));
+  if (tocLinks.size && 'IntersectionObserver' in window) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) {
+        for (const a of tocLinks.values()) a.removeAttribute('aria-current');
+        tocLinks.get(e.target.id)?.setAttribute('aria-current', 'true');
+      }
+    }, { rootMargin: '0px 0px -70% 0px' });
+    for (const id of tocLinks.keys()) { const h = document.getElementById(id!); if (h) seen.observe(h); }
   }
 
   document.getElementById('to-top')?.addEventListener('click', () => {
@@ -131,7 +158,50 @@ const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="curre
   }
 </script>
 <style>
-  .post-tags { margin: 0 0 24px; }
+  /* Post page (Paper redesign, Dec 2026): a wide title block, an "On this page" rail, then a Keep reading band. */
+  .post-grid { display: grid; grid-template-columns: 224px minmax(0, 720px); gap: 56px; max-width: var(--wrap); margin: 0 auto; padding: 0 20px; }
+  .post-head { border-bottom: 1px solid var(--line); padding: 56px 0 48px; }
+  .post-head .post-col { grid-column: 2; }
+  .post-head :global(.crumbs) { max-width: none; margin: 0 0 18px; padding: 0; }
+  .post-head :global(.crumbs ol) { font: 500 0.75rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .post-head :global(.crumbs li + li::before) { content: '/'; }
+  .post-head :global(.crumbs li:last-child) { display: none; }
+  .issue-label { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal-ink); margin: 0 0 18px; }
+  .post-head .post-title { color: var(--ink); font-size: clamp(2.2rem, 4.6vw, 3.5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; margin: 0 0 20px; max-width: 22ch; }
+  .post-head .post-dek { font-size: 1.3rem; line-height: 1.55; margin: 0 0 24px; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin: 0; }
+  .post-meta :global(.datetime) { font: 400 0.85rem/1.4 var(--mono); font-style: normal; color: var(--ink); }
+  .post-meta :global(.ask-inline) { font-size: 0.9rem; }
+  .post-tags { margin: 0; gap: 8px 16px; }
+  .post-tags :global(.tag-chip) { font: 500 0.85rem/1.4 var(--mono); color: var(--teal-ink); border: 0; }
+  .post-body { padding-top: 56px; padding-bottom: 72px; }
+  .post-body .post-col { min-width: 0; }
+  .post-body :global(.prose.app-prose) { margin-top: 0; font-size: 18px; line-height: 1.75; }
+  .post-body :global(.prose.app-prose h2) { font-size: 1.85rem; font-weight: 800; letter-spacing: -0.025em; scroll-margin-top: 96px; }
+  .post-body :global(.prose.app-prose blockquote) { border-left-color: var(--teal); color: var(--ink); font-style: italic; font-size: 1.1rem; }
+  .toc { position: sticky; top: 96px; align-self: start; max-height: calc(100vh - 120px); overflow-y: auto; padding-top: 6px; }
+  .toc-label { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  .toc ol { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+  .toc a { font-size: 0.875rem; line-height: 1.4; color: var(--muted); text-decoration: none; display: block; }
+  .toc a:hover, .toc a[aria-current] { color: var(--teal-ink); font-weight: 600; }
   .refs { margin: 8px 0 20px; }
-  .related { margin-top: 4px; }
+  .top-line { margin: 32px 0 8px; }
+  .post-subscribe { border-top: 1px dashed var(--line); margin-top: 24px; }
+  .keep-reading { background: var(--paper-2); padding: 56px 0 72px; }
+  .keep-reading .post-col { grid-column: 2; min-width: 0; }
+  .keep-label { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal-ink); margin: 0 0 20px; }
+  .keep-reading .pager { border-top: 2px solid var(--ink); padding-top: 22px; }
+  .keep-reading .pager span { font: 500 0.75rem/1.4 var(--mono); color: var(--muted); }
+  .keep-reading .pager strong { font: 700 1.35rem/1.25 var(--display); letter-spacing: -0.02em; color: var(--ink); margin-top: 10px; }
+  .keep-reading .pager a:hover strong { color: var(--teal-ink); }
+  .related { margin-top: 40px; }
+  .related h3 { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 16px; }
+  .related :global(.card > a) { color: var(--ink); font-weight: 700; }
+  @media (max-width: 1020px) {
+    .post-grid { grid-template-columns: minmax(0, 1fr); gap: 0; max-width: 48rem; }
+    .post-head .post-col, .keep-reading .post-col { grid-column: 1; }
+    .toc { display: none; }
+    .post-head { padding: 32px 0 32px; }
+    .post-body { padding-top: 32px; }
+  }
 </style>
