@@ -4,11 +4,12 @@ import '../styles/assistant.css';
 import { SITE } from '../config';
 import Seo from '../components/Seo.astro';
 import type { PostMeta } from '../lib/seo';
+import { DIRECTORY_NAME, DIRECTORY_PATH } from '../lib/directory';
 interface Props {
   title?: string; description?: string; type?: 'website' | 'article';
-  image?: string; noindex?: boolean; post?: Omit<PostMeta, 'url' | 'image'>;
+  image?: string; noindex?: boolean; post?: Omit<PostMeta, 'url' | 'image'>; ld?: object[];
 }
-const { title, description = SITE.tagline, type = 'website', image, noindex, post } = Astro.props;
+const { title, description = SITE.tagline, type = 'website', image, noindex, post, ld } = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name} · From manual work to autonomous work`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
@@ -19,7 +20,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{fullTitle}</title>
   <meta name="description" content={description} />
-  <Seo title={fullTitle} description={description} type={type} image={image} noindex={noindex} post={post} />
+  <Seo title={fullTitle} description={description} type={type} image={image} noindex={noindex} post={post} ld={ld} />
   <meta name="theme-color" content="#0D1420" />
   <link rel="icon" href="/branding/favicon/favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="/branding/favicon/favicon-32.png" />
@@ -40,6 +41,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <a href="/archive/" aria-current={path === '/archive' ? 'page' : undefined}>Archive</a>
         <a href="/tags/" aria-current={path.startsWith('/tags') ? 'page' : undefined}>Tags</a>
         <a href="/#connected">Agentic web</a>
+        <a href={DIRECTORY_PATH} class="nav-directory" aria-current={path.startsWith('/agentic-software-directory') ? 'page' : undefined}><span class="long">Agentic Software </span>Directory</a>
         <a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a>
         <button type="button" class="ask-open" data-open-conversation aria-controls="aw-drawer" aria-expanded="false">Chat</button>
       </nav>
@@ -52,7 +54,7 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
         <img src="/branding/logos/logo-mono-white-transparent.png" alt="AutomationWorker" width="180" height="21" />
         <p class="tag">From manual work to autonomous work.</p>
         <nav class="foot-nav" aria-label="Journal">
-          <a href="/#journal">Journal</a><a href="/archive/">Archive</a><a href="/tags/">Tags</a><a href="/about">About</a><a href="/rss.xml">RSS</a>
+          <a href="/#journal">Journal</a><a href="/archive/">Archive</a><a href="/tags/">Tags</a><a href={DIRECTORY_PATH}>{DIRECTORY_NAME}</a><a href="/about">About</a><a href="/rss.xml">RSS</a>
         </nav>
       </div>
       <p class="fine">An independent engineering journal by {SITE.author}. Agent-ready: this site publishes an <a href="/agent-manifest.json">agent manifest</a> on the Open Agentic Web, and other agent sites can call its network.</p>
@@ -97,5 +99,8 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
   .foot-nav { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
   .foot-nav a { color: var(--mist); font-size: 0.9rem; opacity: .85; display: inline; }
   .foot-nav a:hover { opacity: 1; color: var(--mint); }
+  /* AW-DIR-001: the directory link shortens to "Directory" before the header runs out of room. */
+  @media (max-width: 1060px) { .nav-directory .long { display: none; } }
+  @media (max-width: 900px) { nav { gap: 14px; } }
   @media (max-width: 760px) { nav { gap: 14px; } nav a { display: none; } .brand img { height: 20px; } .foot { grid-template-columns: 1fr; } }
 </style>

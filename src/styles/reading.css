@@ -50,6 +50,7 @@ hr.dash { border: 0; border-top: 1px dashed var(--line); margin: 32px 0; }
 .refs a { color: var(--ink); text-decoration-style: dashed; text-underline-offset: 4px; }
 .refs a:hover { color: var(--teal-ink); }
 .refs a::after { content: ' ↗'; font-size: .85em; }
+.refs a.internal::after { content: none; }   /* AW-DIR-001: a link inside the site gets no out-arrow */
 .tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0; padding: 0; }
 .tag-chip { display: inline-flex; align-items: center; gap: 2px; color: var(--ink); text-decoration: none; border-bottom: 2px dashed var(--ink); line-height: 1.5; }
 .tag-chip::before { content: '#'; opacity: .7; }

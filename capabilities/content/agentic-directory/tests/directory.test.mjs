@@ -37,7 +37,9 @@ test("AW-DIR-001-AC1: every page's header and footer link the directory", () => 
     const html = read(DIST, f);
     if (!/<header class="site/.test(html)) continue;   // only pages on the site layout
     const header = html.match(/<header class="site[\s\S]*?<\/header>/)[0];
-    assert.match(header, new RegExp(`href="${BASE}"[^>]*>Agentic Software Directory<`), `${f}: header link`);
+    const link = header.match(new RegExp(`<a href="${BASE}"[^>]*>([\\s\\S]*?)</a>`));
+    assert.ok(link, `${f}: header link`);
+    assert.equal(link[1].replace(/<[^>]+>/g, ""), "Agentic Software Directory", `${f}: header link text`);
     const footer = html.match(/<footer class="site[\s\S]*?<\/footer>/)[0];
     assert.match(footer, new RegExp(`href="${BASE}"`), `${f}: footer link`);
   }
