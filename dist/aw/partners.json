@@ -1,8 +1,8 @@
 {
   "wpcg": {
     "label": "WPCG",
-    "origin": "https://darkorchid-swallow-433462.hostingersite.com",
-    "network_url": "https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent",
+    "origin": "https://wentworthpointcommunitygroup.com.au",
+    "network_url": "https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent",
     "tool": "wp_content_plugins_agentify_agent_wpcg_community_agent",
     "reads": [
       "search_site",
@@ -14,8 +14,8 @@
   },
   "wpsc": {
     "label": "WPSC",
-    "origin": "https://staging.wentworthpointsportsclub.com.au",
-    "network_url": "https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent",
+    "origin": "https://wentworthpointsportsclub.com.au",
+    "network_url": "https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent",
     "tool": "wp_content_plugins_agentify_agent_wpsc_club_agent",
     "reads": [
       "search_site",

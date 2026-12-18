@@ -18,6 +18,7 @@ integrations:
       - evidence/2026-11-19-live.md
 features:
   - features/FE-122-site-assistant.yaml
+  - features/AW-CFG-001-partner-target.yaml
 task_artifacts:
   - tests/agentified.test.mjs
   - tests/live/README.md

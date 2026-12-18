@@ -39,8 +39,8 @@
     # The name the consent card shows for each partner network, keyed by the exact URL in the front agent's tools.
     # Both partners are WordPress sites agentified with the public kit (kits/wordpress-agentify).
     "link_labels": {
-        "https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent": "WPCG (Wentworth Point Community Group)",
-        "https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent": "WPSC (Wentworth Point Sports Club)"
+        "https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent": "WPCG (Wentworth Point Community Group)",
+        "https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent": "WPSC (Wentworth Point Sports Club)"
     },
 
     "commondefs": {
@@ -119,8 +119,8 @@ How to work:
             # The journal specialist in this network, then the partner sites: each partner's exact network URL, as in link_labels.
             "tools": [
                 "journal_librarian",
-                "https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent",
-                "https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent"
+                "https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent",
+                "https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent"
             ]
         },
         {

@@ -1,0 +1,16 @@
+# Which copy of each partner site the assistant talks to (owner request, 18 Dec 2026; kind: configuration).
+#
+# target picks one URL set below. `node scripts/agent-sync.mjs` (run by `npm run build`) writes the chosen URLs into
+# assistant.yaml's partners, public/aw/partners.json, agent-manifest.json allowed_peers and the network's link_labels
+# and front-agent tools. AW_PARTNER_TARGET=staging overrides target for one run without editing this file.
+#
+# Both URL sets serve agent-manifest.json, the network file, site-actions.js and bridge/action-bridge.html with CORS
+# (checked 18 Dec 2026). Each partner keeps the same network name and actions on both, so only the host changes.
+target: live
+targets:
+  live:
+    WPCG: https://wentworthpointcommunitygroup.com.au/wp-content/plugins/agentify/agent/wpcg_community_agent
+    WPSC: https://wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent
+  staging:
+    WPCG: https://darkorchid-swallow-433462.hostingersite.com/wp-content/plugins/agentify/agent/wpcg_community_agent
+    WPSC: https://staging.wentworthpointsportsclub.com.au/wp-content/plugins/agentify/agent/wpsc_club_agent
