@@ -1,0 +1,65 @@
+feature_id: AW-DIR-001
+title: Agentic Software Directory
+status: BUILT_UNMERGED
+requested_by: OWNER            # Gaurav, 18 Dec 2026, relayed from his main channel
+kind: CFR                      # client feature request (as the request was classified)
+outcome: >
+  Every open-source project Gaurav is watching for agentic work has a public page on automationworker.io: what it is,
+  why it is watched, where it stands, what the alternatives are and which experiment post tested it. Readers find it
+  from a header menu item; search engines get one page per project and its alternatives. Nobody has to remember the
+  list: it is generated at build time from the factory's experiments watchlist.
+source_of_truth: FRACTEDGE-platform experiments/WATCHLIST.yaml (proposed shape in ../WATCHLIST.shape.yaml)
+journey:
+  id: J-DIR-01
+  persona: a reader (or Gaurav) who wants to know which agentic tools are being watched and what the experiments found
+  steps:
+    - opens any page of the site
+    - picks "Agentic Software Directory" in the header (the footer on a phone)
+    - scans the directory, one card per project with its status
+    - opens a project page and reads what it is, why it is watched, its status or verdict and its alternatives
+    - opens the experiment post that tested it, and from the post gets back to the project page
+  ends_on: /posts/<experiment-post>/
+  wireframe: docs/specs/automation-worker/agentic-directory/wireframe.md
+  mock_data: capabilities/content/agentic-directory/tests/fixtures/watchlist.fixture.yaml
+acceptance:
+  - id: AW-DIR-001-AC1
+    text: every page's header has an "Agentic Software Directory" link to /agentic-software-directory/, and the footer has one too (the header hides its links on a phone)
+    test: "directory.test.mjs @AW-DIR-001-AC1"
+    targets: [mock, staging, live]
+  - id: AW-DIR-001-AC2
+    text: the directory lists exactly the watchlist entries marked public, by name, each with what it is, its status and a link to its page; with no public entries it says so instead of breaking
+    test: "directory.test.mjs @AW-DIR-001-AC2"
+    targets: [mock, staging, live]
+  - id: AW-DIR-001-AC3
+    text: each project page shows what it is, why it is watched, its status and verdict, its alternatives (linked to their own page when they are in the directory) and its experiment posts; it has a canonical, a description and SoftwareApplication JSON-LD, and is in the sitemap
+    test: "directory.test.mjs @AW-DIR-001-AC3"
+    targets: [mock, staging, live]
+  - id: AW-DIR-001-AC4
+    text: an entry not marked public, and every private field (private_notes and anything else outside the public field list), never reaches the repo snapshot or the built site
+    test: "directory.test.mjs @AW-DIR-001-AC4"
+    targets: [mock]
+  - id: AW-DIR-001-AC5
+    text: the sync refuses a watchlist whose public text names a private term (a client or employer), read from outside the public repo; the built directory is scanned for the same terms when they are set
+    test: "directory.test.mjs @AW-DIR-001-AC5"
+    targets: [mock]
+  - id: AW-DIR-001-AC6
+    text: a post that names a project in its `tools` frontmatter is listed on that project's page and links back to it; the experiment post template has What we tried, Tests (passed and failed), Conclusion and Alternatives, and new-experiment-post.mjs makes a draft from it, filled only from the watchlist
+    test: "directory.test.mjs @AW-DIR-001-AC6"
+    targets: [mock]
+  - id: AW-DIR-001-AC7
+    text: design guard, the directory and a project page never scroll sideways at 390 and 1280 px and throw nothing; posts without `tools` render exactly as before
+    test: "rendered gate (reading_check.mjs adds the directory pages) @AW-DIR-001-AC7"
+    targets: [mock, staging, live]
+explicit_constraints:
+  - no client or employer names on the site; the sync's term list lives outside the repo (AW_PRIVATE_TERMS or ~/.config/fractedge/private-terms.txt)
+  - no invented experiment content; pages carry only what the watchlist and the posts say
+  - the build never needs a FRACTEDGE-platform checkout; it reads the committed snapshot src/data/agentic-directory.json
+  - the generative hero, the site-assistant and the chat are untouched (frozen, CLAUDE.md)
+classification: feature
+spec: ../../../../docs/specs/automation-worker/agentic-directory/L1.md
+tests: tests/directory.test.mjs
+open_items:
+  - experiments/WATCHLIST.yaml does not exist yet in FRACTEDGE-platform (18 Dec 2026); the snapshot is empty until it lands and the sync runs
+  - automationworker.io has no staging site; the PR's build is checked locally and by the gates, live only on Gaurav's yes
+  - the rendered gate needs a browser (the VPS shared Chromium)
+linear: [LINEAR-PENDING P-AW-DIR-1]

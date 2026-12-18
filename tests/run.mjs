@@ -18,6 +18,7 @@ const GATE_FILES = {
   pipeline: ["tests/gates/pipeline.test.mjs"],
   content: ["tests/gates/content.test.mjs"],
   seo: ["capabilities/experience/seo/tests/seo.test.mjs"],
+  directory: ["capabilities/content/agentic-directory/tests/directory.test.mjs"],
   brand: ["tests/gates/brand.test.mjs"],
   rendered: ["tests/gates/rendered.test.mjs"],
   chat: ["tests/gates/chat.test.mjs"],
