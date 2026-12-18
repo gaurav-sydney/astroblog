@@ -1,0 +1,18 @@
+schema_version: "0.1"
+kind: product
+workspace: delivery
+business: automation-worker
+domain: content
+capability_id: agentic-directory
+title: Agentic Software Directory
+outcome: Every open-source project being watched for agentic work, and marked public in the factory's experiments watchlist, has a page on automationworker.io with what it is, why it is watched, its status or verdict, its alternatives and its experiment posts, reached from the header.
+status: BUILT_UNMERGED
+runtime_evidence_state: NONE
+source: FRACTEDGE-platform experiments/WATCHLIST.yaml (shape proposed in WATCHLIST.shape.yaml), synced by scripts/watchlist-sync.mjs into src/data/agentic-directory.json
+features:
+  - features/AW-DIR-001-agentic-software-directory.yaml
+content_artifacts:
+  - templates/experiment-post.md
+  - WATCHLIST.shape.yaml
+tests:
+  - tests/directory.test.mjs

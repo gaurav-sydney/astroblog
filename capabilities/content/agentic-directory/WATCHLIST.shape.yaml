@@ -1,0 +1,28 @@
+# Proposed shape of FRACTEDGE-platform experiments/WATCHLIST.yaml (AW-DIR-001), for the factory to agree.
+# The blog's scripts/watchlist-sync.mjs reads it and copies only entries with `public: true`, and only the public
+# fields below, into src/data/agentic-directory.json. Everything else (private_notes, clients, internal links) stays
+# in the platform repo. The values here are placeholders that show the shape, not real entries.
+schema_version: '0.1'
+kind: watchlist
+entries:
+  - id: example-tool              # required. URL slug: lowercase, digits, hyphens. Stable: it is the page address.
+    name: Example Tool            # required. Display name.
+    url: https://example.org      # required. The project's public home or repository.
+    license: MIT                  # optional. SPDX id.
+    category: agent framework     # optional. Free text used to group the directory.
+    what: >-                      # required. One or two sentences: what it is.
+      What the project is, in plain words.
+    why_watching: >-              # required. Why it is on the watchlist.
+      What it might do for the factory, and what would make it worth adopting.
+    status: watching              # required. watching | trialling | adopted | parked | rejected
+    verdict: >-                   # optional until an experiment has concluded. The one-line conclusion.
+      Worked for X, failed Y; adopted for Z.
+    alternatives:                 # optional. Ids of other entries, or {name, url} for projects not on the list.
+      - another-tool
+      - { name: Some Other Project, url: https://example.com }
+    experiment_posts: []          # optional. automationworker.io post slugs, e.g. [trying-example-tool]
+    first_watched: 2026-12-01     # optional. ISO date.
+    last_reviewed: 2026-12-18     # optional. ISO date.
+    public: false                 # required. Only true reaches the site. Default false: nothing publishes by accident.
+    private_notes: >-             # optional. Never published. Client context, internal links and anything else private.
+      Anything that must stay out of the public repo.

@@ -10,11 +10,13 @@ interface Props {
   image?: string;
   noindex?: boolean;
   post?: Omit<PostMeta, 'url' | 'image'>;
+  /** Extra JSON-LD nodes for this page (AW-DIR-001 project pages). */
+  ld?: object[];
 }
-const { title, description, type, image = DEFAULT_IMAGE, noindex = false, post } = Astro.props;
+const { title, description, type, image = DEFAULT_IMAGE, noindex = false, post, ld: nodes = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = abs(image);
-const ld = graph(post ? { ...post, url: canonical, image } : undefined);
+const ld = graph(post ? { ...post, url: canonical, image } : undefined, nodes);
 ---
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, follow" />}
