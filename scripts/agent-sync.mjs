@@ -7,6 +7,12 @@
 //
 // It checks that agent-manifest.json allows exactly the partners' origins, and that the network's link_labels and
 // the front agent's tools name exactly the partners' network URLs, so the hero, the manifest and the agent agree.
+//
+// Which copy of each partner site (live or staging) is configuration: capabilities/experience/site-assistant/
+// partner-targets.yaml holds `target` and both URL sets, and AW_PARTNER_TARGET overrides target for one run. Without
+// --check, this script first writes the chosen URLs into assistant.yaml (which stays a valid AssistantInstance: the
+// factory contract forbids extra keys there), agent-manifest.json allowed_peers and the network (.network.json and
+// .hocon). With --check, it also fails when those files name another target's URLs.
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,11 +76,80 @@ export function problems(def, manifest, network) {
   return list;
 }
 
+const DEF_PATH = "capabilities/experience/site-assistant/assistant.yaml";
+const TARGETS_PATH = "capabilities/experience/site-assistant/partner-targets.yaml";
+
+/**
+ * The partner URL sets and the chosen one: {target, chosen: {label: url}, others: {label: [url]}}.
+ */
+export function partnerTargets(config, env = process.env) {
+  const target = env.AW_PARTNER_TARGET || config.target;
+  const sets = config.targets || {};
+  if (!sets[target]) {
+    throw new Error(`partner target "${target}" is not one of ${Object.keys(sets).join(", ")} (${TARGETS_PATH})`);
+  }
+  const others = {};
+  for (const [name, set] of Object.entries(sets)) {
+    if (name === target) continue;
+    for (const [label, url] of Object.entries(set)) {
+      (others[label] ||= []).push(url);
+    }
+  }
+  return { target, chosen: sets[target], others };
+}
+
+/**
+ * Replace every other target's URL for each partner with the chosen one. Full https URLs only, so a live host is
+ * never matched inside a staging host such as staging.<live host>.
+ */
+export function retarget(text, targets) {
+  let out = text;
+  for (const [label, url] of Object.entries(targets.chosen)) {
+    for (const old of targets.others[label] || []) {
+      out = out.replaceAll(old, url);
+    }
+  }
+  return out;
+}
+
+/**
+ * Every other target's URL still named in a file, as sentences.
+ */
+export function staleTargets(files, targets) {
+  const list = [];
+  for (const [path, text] of Object.entries(files)) {
+    for (const [label, urls] of Object.entries(targets.others)) {
+      for (const url of urls) {
+        if (text.includes(url)) list.push(`${path} names ${label} at ${url}, not target "${targets.target}"`);
+      }
+    }
+  }
+  return list;
+}
+
 function main() {
-  const def = YAML.parse(read("capabilities/experience/site-assistant/assistant.yaml"));
+  const check = process.argv.includes("--check");
+  const targets = partnerTargets(YAML.parse(read(TARGETS_PATH)));
+  const networkName = YAML.parse(read(DEF_PATH)).network_name;
+  const targeted = [DEF_PATH, "public/agent-manifest.json", `public/${networkName}.network.json`, `public/${networkName}.hocon`];
+  if (!check) {
+    for (const path of targeted) {
+      const text = read(path);
+      let out = retarget(text, targets);
+      if (path === "public/agent-manifest.json") {
+        // allowed_peers holds origins, not network URLs: set it from the chosen set, in partner order.
+        const m = JSON.parse(out);
+        m.allowed_peers = [...new Set(Object.values(targets.chosen).map((u) => new URL(u).origin))];
+        out = JSON.stringify(m, null, 2) + "\n";
+      }
+      if (out !== text) writeFileSync(join(ROOT, path), out);
+    }
+  }
+  const def = YAML.parse(read(DEF_PATH));
   const manifest = JSON.parse(read("public/agent-manifest.json"));
   const network = JSON.parse(read(`public/${def.network_name}.network.json`));
-  if (!process.argv.includes("--check")) {
+  const missing = (def.partners || []).filter((p) => targets.chosen[p.label] !== p.network_url);
+  if (!check) {
     writeFileSync(join(ROOT, "public/aw/partners.json"), JSON.stringify(partners(def), null, 2) + "\n");
     writeFileSync(join(ROOT, "public/aw/copy.json"), JSON.stringify(copy(def), null, 2) + "\n");
   }
@@ -82,9 +157,11 @@ function main() {
     || JSON.stringify(copy(def), null, 2) + "\n" !== read("public/aw/copy.json");
   const found = problems(def, manifest, network);
   if (stale) found.push("public/aw/partners.json or copy.json is stale: run node scripts/agent-sync.mjs");
+  found.push(...staleTargets(Object.fromEntries(targeted.map((p) => [p, read(p)])), targets));
+  for (const p of missing) found.push(`assistant.yaml partner ${p.label} is ${p.network_url}, not ${targets.chosen[p.label] || "in " + TARGETS_PATH}`);
   for (const p of found) console.error(`FAIL ${p}`);
   if (found.length) process.exit(1);
-  console.log(`agent-sync: ${Object.keys(partners(def)).length} partners in step with assistant.yaml`);
+  console.log(`agent-sync: ${Object.keys(partners(def)).length} partners (target ${targets.target}) in step with assistant.yaml`);
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

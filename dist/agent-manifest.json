@@ -25,8 +25,8 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://darkorchid-swallow-433462.hostingersite.com",
-    "https://staging.wentworthpointsportsclub.com.au"
+    "https://wentworthpointcommunitygroup.com.au",
+    "https://wentworthpointsportsclub.com.au"
   ],
   "peer_policy": {
     "mode": "closed",

@@ -1,0 +1,20 @@
+feature_id: AW-CFG-001
+status: BUILT (PR open; deploy waits for Gaurav's go)
+requester: owner (Gaurav, 18 Dec 2026)
+kind: configuration
+outcome: The assistant's two partner sites (WPCG and WPSC) are one configuration value, target live or staging, and default to the live sites now that their chatbots and agentic features are live there.
+acceptance:
+  - capabilities/experience/site-assistant/partner-targets.yaml holds target (default live) and both URL sets
+  - npm run build runs scripts/agent-sync.mjs, which writes the chosen URLs into assistant.yaml, public/aw/partners.json, agent-manifest.json allowed_peers and the network's link_labels and front-agent tools
+  - AW_PARTNER_TARGET=staging switches one build without editing the file; target staging reproduces the previous files byte for byte
+  - agent-sync --check (the factory gate) fails when any of those files names the other target's URLs
+  - with target live, dist names only wentworthpointcommunitygroup.com.au and wentworthpointsportsclub.com.au; the conformance files-only check passes every rule except S2 on local http
+explicit_constraints:
+  - assistant.yaml stays a valid AssistantInstance (the factory contract forbids extra keys), so the switch lives in its own file
+  - only partner URLs change; the hero, chat and page design are untouched
+  - both live partner sites serve agent-manifest.json, the network file, site-actions.js and bridge/action-bridge.html with CORS * (checked 18 Dec 2026)
+open_items:
+  - deploy to automationworker.io on Gaurav's go
+  - the partner sites must stay up and unchanged through judging (11 to 18 Jan 2027)
+tests: tests/gates/factory.test.mjs
+linear: []
