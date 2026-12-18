@@ -62,4 +62,4 @@ open_items:
   - experiments/WATCHLIST.yaml does not exist yet in FRACTEDGE-platform (18 Dec 2026); the snapshot is empty until it lands and the sync runs
   - automationworker.io has no staging site; the PR's build is checked locally and by the gates, live only on Gaurav's yes
   - the rendered gate needs a browser (the VPS shared Chromium)
-linear: [LINEAR-PENDING P-AW-DIR-1]
+linear: [LINEAR-PENDING P-AW-1]

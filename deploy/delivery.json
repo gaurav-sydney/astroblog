@@ -163,7 +163,7 @@
     "contract": "the assistant's network, manifest and tools, through the real runtime with a scripted model",
     "pipeline": "the change-type routing and the workflow's trigger, go-live guard, rollback and drill",
     "content": "every post is valid, unique, built, listed for the assistant and readable by it; internal links resolve",
-    "seo": "robots.txt, the sitemap and the RSS list exactly the published posts; every post has BlogPosting JSON-LD, an og:image and a Twitter card; a fixture build with an extra post and a draft stays coherent",
+    "seo": "robots.txt, the sitemap and the RSS list exactly the published posts (the sitemap also the directory pages); every post has BlogPosting JSON-LD, an og:image and a Twitter card; a fixture build with an extra post and a draft stays coherent",
     "directory": "the Agentic Software Directory lists exactly the public watchlist entries, each project page carries its comparison material and links to its experiment posts, and nothing private or client-named is published; a fixture build from the mock watchlist proves it",
     "brand": "CSS tokens match the brand file; the three fonts load; text and UI colours pass contrast",
     "rendered": "the built site in headless Chromium at each viewport: the assistant boots, no sideways scroll, a real read; screenshots",

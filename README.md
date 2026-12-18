@@ -56,6 +56,7 @@ the Chat.
 | `capabilities/content/blog/` | The blog product: launch and posts features, Hostinger integration, live evidence | Live |
 | `capabilities/experience/site-assistant/` | The two assistant surfaces (FE-122, FE-182): the generative hero and the chat, `assistant.yaml` (engines, caps), contract tests, live acceptance (`tests/live/hero_acceptance.cjs`), evidence | Live |
 | `kits/wordpress-agentify/` | The reusable kit: a WordPress plugin that publishes a site's agent network with public reads and consented writes, the runtime build and its declared patches ([kits/wordpress-agentify/README.md](kits/wordpress-agentify/README.md)) | Running on the two partner staging sites |
+| `capabilities/content/agentic-directory/` | The Agentic Software Directory (AW-DIR-001): the watched open-source projects from the factory's experiments watchlist, synced into `src/data/agentic-directory.json` by `scripts/watchlist-sync.mjs`; the experiment post template (`scripts/new-experiment-post.mjs <id>`); the `directory` gate | Built, unmerged; empty until the watchlist exists |
 | `capabilities/experience/seo/` | Search and share metadata (FE-129 M2): sitemap, RSS, robots.txt, JSON-LD, Open Graph and Twitter cards, the share card, the `seo` gate | Built; live with the first deploy after go-live |
 | `capabilities/communications/newsletter/` | The newsletter binding (DP-033): the live Brevo form, and the n8n subscribe and broadcast workflows with contracts, fixtures and tests | Form live; n8n deployed inactive |
 | `docs/` | The runbook, the launch handoff, DP-033 and the end-to-end review ([docs/README.md](docs/README.md)) | |
@@ -91,7 +92,8 @@ restyled.
     npm ci
     npm run build      # → dist/ (public build values come from deploy/delivery.json)
 
-- Posts: `src/content/posts/*.md` (frontmatter: title, excerpt, date, issue, tags, draft).
+- Posts: `src/content/posts/*.md` (frontmatter: title, excerpt, date, issue, tags, draft; an experiment post adds
+  `tools: [<watchlist id>]`, and `node scripts/new-experiment-post.mjs <id>` starts one as a draft).
 - Subscribe: Brevo's native form (double opt-in, list 2, redirect `/subscribed`), posted as plain HTML so it works
   with no script. Without `PUBLIC_BREVO_FORM_ACTION` (set in `deploy/delivery.json`) the form falls back to a mailto link.
 - Deploy: [`docs/runbooks/AGENTIFY-STATIC-SITE.md`](docs/runbooks/AGENTIFY-STATIC-SITE.md) (zip `dist/`, including `.htaccess`, upload, deploy, purge, check live).
