@@ -26,3 +26,9 @@ read-only. The build-time gates in tests/run.mjs are unchanged. The submission b
 
 Done when a lean run on live from the VPS browser server is green, or each red result is either fixed or filed,
 and that report is committed under tests/acceptance/reports/live/.
+
+First live run (Gaurav, VPS, 20 Dec): 9 of 12 passed. AW-CFG-001 failed because the test read each partner's
+manifest under its network name; agentify publishes one manifest per site at
+`/wp-content/plugins/agentify/agent/agent-manifest.json`, which is where the assistant's runtime looks. The test now
+checks each network URL from partner-targets.yaml the way the runtime resolves it (kit 0.1.1). AWC-S1-FILES and
+AWC-S1-PAGE did not run because the challenge checkout was not at `~/src/agentic-web` on the VPS yet.
