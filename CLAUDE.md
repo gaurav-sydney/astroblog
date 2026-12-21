@@ -1,5 +1,7 @@
 # Delivery repo: lane rules (Gaurav, 4 Dec 2026)
 
+**Before any work:** read `workstreams/automationworker.md` in the FRACTEDGE-Brain repo first, then the issue it links. Rules stay in this file; current state lives in that workstream file.
+
 This repo is **delivery work for Automationworker only** (the automation-worker business bundle, live on automationworker.io). It is PUBLIC: never commit internal hosts, emails or account labels. It is worked by parallel Claude
 Code sessions (claude-squad `cs`), each on its own branch and worktree.
 
