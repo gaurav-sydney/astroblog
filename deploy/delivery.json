@@ -11,6 +11,20 @@
     "type": "static",
     "archive": "site.zip"
   },
+  "targets": {
+    "$comment": "Where a deploy tag (deploy/<target>/<YYYY-MM-DD>.<n>) releases dist/. prod is the live site through the Hostinger API. staging has no host yet: it releases the same archive into a local stand-in root (AW_STAGING_ROOT, default .staging/public_html), served by tests/lib/serve.mjs (the host's MIME and cache rules) and verified exactly like prod. See context/environments.yaml.",
+    "staging": {
+      "kind": "local",
+      "environment": "staging",
+      "root": ".staging/public_html"
+    },
+    "prod": {
+      "kind": "hostinger",
+      "environment": "production",
+      "domain": "automationworker.io",
+      "url": "https://automationworker.io/"
+    }
+  },
   "build": {
     "env": {
       "PUBLIC_BREVO_FORM_ACTION": "https://e4c9d1de.sibforms.com/serve/MUIFAOwtDpy8-44sSojmT4c6LPQapp787WN-LD9UCe9jtjPWGko_ypq_ZbYx59yQ0hXzHEsnbqexYvD4QjsEqwOzbltaAIKOoamdherUyqFVV4E58P217q2kKhjDhBHUHUJMM4Dz2xnseyECXg372xpp2lGRvmahzJ9nd4GAR7caLAiNIUiVoiFL1_6h_mtDQPoMLwrGoR4V3TRqNg=="
@@ -109,7 +123,7 @@
     },
     {
       "type": "newsletter",
-      "why": "the Brevo binding and n8n workflows (needs a FRACTEDGE-platform checkout: skipped on PRs, run nightly)",
+      "why": "the Brevo binding and n8n workflows (the gate needs the factory's Brevo twin: red in CI until it is vendored)",
       "paths": [
         "capabilities/communications/"
       ],
@@ -140,7 +154,7 @@
     "hygiene": "no secret, token, hosting account id or personal email in any tracked file (public repo)",
     "dist": "the committed dist/ is exactly what the source builds: what is reviewed is what is deployed",
     "contract": "the assistant's network, manifest and tools, through the real runtime with a scripted model",
-    "pipeline": "the change-type routing and the workflow's trigger, go-live guard, rollback and drill",
+    "pipeline": "the change-type routing, every test file reached by a gate, strict skips, the CI workflow tiers, tag-only deploys with verify and rollback to the previous tag, a staging deploy round trip, and the context pack",
     "content": "every post is valid, unique, built, listed for the assistant and readable by it; internal links resolve",
     "seo": "robots.txt, the sitemap and the RSS list exactly the published posts; every post has BlogPosting JSON-LD, an og:image and a Twitter card; a fixture build with an extra post and a draft stays coherent",
     "brand": "CSS tokens match the brand file; the three fonts load; text and UI colours pass contrast",
@@ -149,5 +163,24 @@
     "newsletter": "the n8n workflow files answer their fixtures on the Brevo twin",
     "live": "after deploy: MIME and cache headers, the live files (including the sitemap, RSS and robots.txt) equal dist/, and the rendered check against the live site",
     "factory": "the assistant is built from the FRACTEDGE agent assistant factory: vendored components match AGENT-WIDGET.lock, the hub's partners, copy, manifest and network agree with assistant.yaml, and the WordPress agentification kit's tests pass"
+  },
+  "tiers": {
+    "unit": [
+      "hygiene",
+      "dist",
+      "contract",
+      "factory",
+      "pipeline",
+      "content",
+      "seo",
+      "brand"
+    ],
+    "browser": [
+      "rendered",
+      "chat"
+    ],
+    "platform": [
+      "newsletter"
+    ]
   }
 }

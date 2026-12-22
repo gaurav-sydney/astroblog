@@ -108,6 +108,7 @@ test("AC-C2: deploys are triggered by deploy tags only, verified, and rolled bac
   assert.match(steps[back].run, /needs\.plan\.outputs\.previous/);
   assert.match(steps[back].run, /verify_live\.mjs/, "the rollback is verified too");
   assert.match(text, /verify_live\.mjs[^\n]*--drill/, "the drill reaches verify_live");
+  assert.doesNotMatch(text, /--files-only/, "a deploy always runs the rendered check");
   assert.ok(d.jobs.deploy.concurrency, "one deploy per target at a time");
 });
 
@@ -151,7 +152,7 @@ test("verify_live --drill fails on purpose without touching the network", () => 
 });
 
 test("AC-C3: the lane's context pack is complete, and names every secret the workflows use", () => {
-  for (const f of ["context/README.md", "context/runbooks/DEPLOY.md", "context/environments.yaml", "context/secrets.md", ".claude/skills/aw-lane/SKILL.md"])
+  for (const f of ["context/README.md", "context/runbooks/DEPLOY.md", "context/environments.yaml", "context/secrets.md", "context/skills/aw-lane/SKILL.md"])
     assert.ok(existsSync(join(ROOT, f)), `${f} exists`);
   const envs = parse(readFileSync(join(ROOT, "context/environments.yaml"), "utf8"));
   assert.deepEqual(Object.keys(envs.targets), ["staging", "prod"]);
@@ -163,6 +164,6 @@ test("AC-C3: the lane's context pack is complete, and names every secret the wor
   for (const line of readFileSync(join(ROOT, ".env.example"), "utf8").split("\n")) { const m = line.match(/^([A-Z0-9_]+)=/); if (m) used.add(m[1]); }
   used.delete("GITHUB_TOKEN");
   for (const name of used) assert.match(secrets, new RegExp("`" + name + "`"), `context/secrets.md names ${name}`);
-  const skill = readFileSync(join(ROOT, ".claude/skills/aw-lane/SKILL.md"), "utf8");
+  const skill = readFileSync(join(ROOT, "context/skills/aw-lane/SKILL.md"), "utf8");
   assert.match(skill, /^---\nname: aw-lane\ndescription: .+\n---/, "the skill has its frontmatter");
 });

@@ -63,7 +63,8 @@ the Chat.
 | `dist/` | **The release artifact**, committed. It's what is live, and what a rollback redeploys. The `dist` gate keeps it equal to the source. | Equals live |
 | `tests/` | Verification: `node tests/run.mjs` picks gates by change type (content, brand, feature, newsletter, pipeline) ([tests/README.md](tests/README.md)) | |
 | `deploy/` | Delivery config, the Hostinger API deploy, live verification, rollback ([deploy/README.md](deploy/README.md)) | API deploy awaits a token |
-| `.github/workflows/deliver.yml` (staged at `deploy/ci/deliver.yml` until FE-130's Workflows permission) | CD: verify PRs; on `main` verify, deploy, verify live, auto-rollback ([go-live runbook](docs/runbooks/CI-CD-GO-LIVE.md)) | Deploys only after go-live (`AUTO_DEPLOY`) and with the secrets set |
+| `.github/workflows/ci.yml`, `deploy.yml` (staged in `deploy/ci/` until FE-130's Workflows permission) | CI on every PR (every test root, strict); deploys from `deploy/<staging\|prod>/*` tags with verify and rollback to the previous tag ([deploy runbook](context/runbooks/DEPLOY.md)) | Prod waits for the `production` reviewer and the Hostinger secrets |
+| `context/` | The lane's context pack: runbooks, environments, secrets (names only), lane skill | |
 
 Factory code (the newsletter capability, the Brevo adapter and twin, the Windmill flows) stays in FRACTEDGE-platform.
 `capabilities/communications/newsletter/tests/` runs against a checkout of it:
