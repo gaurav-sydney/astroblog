@@ -53,3 +53,5 @@ test("the brand's colour pairs pass contrast", (t) => {
   }
   assert.deepEqual(failing, []);
 });
+
+test("AC-C1 proof: a deliberately failing test (reverted next commit)", () => { assert.equal(1, 2); });
