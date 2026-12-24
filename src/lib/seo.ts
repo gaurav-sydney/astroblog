@@ -68,10 +68,24 @@ export function breadcrumbList(trail: Crumb[]) {
   };
 }
 
-/** The page's JSON-LD graph: the organisation and site on every page, plus the post and its breadcrumb on a post page. */
-export function graph(post?: PostMeta) {
+/** The page's JSON-LD graph: the organisation and site on every page, plus the post and its breadcrumb on a post page,
+ * plus any nodes a page adds (a directory project page adds SoftwareApplication and its BreadcrumbList, AW-DIR-001). */
+export function graph(post?: PostMeta, nodes: object[] = []) {
   const extra = post ? [blogPosting(post), ...(post.breadcrumb?.length ? [breadcrumbList(post.breadcrumb)] : [])] : [];
-  return { '@context': 'https://schema.org', '@graph': [organization(), website(), ...extra] };
+  return { '@context': 'https://schema.org', '@graph': [organization(), website(), ...extra, ...nodes] };
+}
+
+/** AW-DIR-001: a watched project as SoftwareApplication, its page as the directory's. */
+export function softwareApplication(tool: { name: string; url: string; what: string; category?: string; license?: string }, page: string) {
+  return {
+    '@type': 'SoftwareApplication',
+    name: tool.name,
+    url: tool.url,
+    description: tool.what,
+    applicationCategory: tool.category || 'DeveloperApplication',
+    ...(tool.license ? { license: tool.license } : {}),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': abs(page) },
+  };
 }
 
 export { abs };

@@ -31,18 +31,24 @@ const jsonld = (html) => [...html.matchAll(/<script type="application\/ld\+json"
 const canonical = (html) => (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1];
 const postUrl = (id) => `${SITE}/posts/${id}/`;
 
+/** AW-DIR-001 (D-4): the Agentic Software Directory's pages, from the snapshot a build used. They are for search. */
+const directoryUrls = (root) => {
+  const snap = JSON.parse(readFileSync(join(root, "src/data/agentic-directory.json"), "utf8"));
+  return [`${SITE}/agentic-software-directory/`, ...snap.entries.map((e) => `${SITE}/agentic-software-directory/${e.id}/`)];
+};
+
 /** Every check on one build output, against the posts it was built from. Returns nothing; asserts. */
-function checkOutput(out, posts) {
+function checkOutput(out, posts, root = ROOT) {
   // robots.txt
   const robots = read(out, "robots.txt");
   assert.match(robots, /User-agent: \*/);
   assert.doesNotMatch(robots, /Disallow: \/\s*$/m, "robots.txt does not block the site");
   assert.ok(robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`), "robots.txt names the sitemap index");
 
-  // sitemap: exactly home, about and the published posts
+  // sitemap: exactly home, about, the published posts and the directory's pages (AW-DIR-001 D-4)
   assert.ok(locs(read(out, "sitemap-index.xml")).includes(`${SITE}/sitemap-0.xml`), "the index points at sitemap-0.xml");
   const urls = locs(read(out, "sitemap-0.xml")).sort();
-  assert.deepEqual(urls, [`${SITE}/`, `${SITE}/about/`, ...posts.map((p) => postUrl(p.id))].sort(), "sitemap = home, about and the non-draft posts");
+  assert.deepEqual(urls, [`${SITE}/`, `${SITE}/about/`, ...posts.map((p) => postUrl(p.id)), ...directoryUrls(root)].sort(), "sitemap = home, about, the non-draft posts and the directory");
 
   // RSS: exactly the published posts, newest first
   const rss = read(out, "rss.xml");
@@ -97,7 +103,7 @@ test("AC-M2: adding a post (and a draft) regenerates the sitemap, RSS and JSON-L
     const out = join(tmp, "dist");
     const pub = published(posts);
     assert.ok(pub.some((p) => p.id === "zz-seo-fixture") && !pub.some((p) => p.id === "zz-seo-draft"));
-    checkOutput(out, pub);
+    checkOutput(out, pub, tmp);
     assert.ok(!existsSync(join(out, "posts/zz-seo-draft/index.html")), "the draft is not built");
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 });

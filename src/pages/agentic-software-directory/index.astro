@@ -1,0 +1,37 @@
+---
+// The Agentic Software Directory (AW-DIR-001, journey J-DIR-01): every open-source project being watched for agentic
+// work, grouped by category, from the committed snapshot of the factory's watchlist. Laid out like the archive.
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { DIRECTORY_NAME, DIRECTORY_PATH, STATUS_LABEL, byCategory, toolPath, tools } from '../../lib/directory';
+import { breadcrumbList } from '../../lib/seo';
+import '../../styles/reading.css';
+const list = tools();
+const groups = byCategory(list);
+const trail = [{ name: 'Home', path: '/' }, { name: DIRECTORY_NAME, path: DIRECTORY_PATH }];
+const grouped = groups.length > 1 || (groups[0]?.category ?? null) !== null;
+const meta = (t: (typeof list)[number]) => [STATUS_LABEL[t.status], t.license].filter(Boolean).join(' · ');
+---
+<Base title={DIRECTORY_NAME} description="The open-source agentic software I'm watching: what each project is, why I'm watching it, what my experiments found and the alternatives." ld={[breadcrumbList(trail)]}>
+  <Breadcrumb trail={trail} />
+  <div class="app-layout app-main">
+    <h1 id="page-h">{DIRECTORY_NAME}</h1>
+    <p class="page-desc">Open-source projects I'm watching for agentic work, why I'm watching them, and what my experiments found.</p>
+    {list.length === 0 ? (
+      <p data-empty>No projects are listed yet. The first ones arrive with the next experiments.</p>
+    ) : groups.map(({ category, tools: group }) => (
+      <section class="dir-group" aria-label={category ?? 'Other projects'}>
+        {grouped && <h2 class="year-head">{category ?? 'Other'} <sup>{group.length}</sup></h2>}
+        <ul class="card-list">
+          {group.map((t) => (
+            <li class="card" data-tool={t.id}>
+              <a href={toolPath(t)}><h3>{t.name}</h3></a>
+              <p class="datetime">{meta(t)}</p>
+              <p class="desc">{t.what}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>

@@ -9,6 +9,7 @@ import PostList from '../../components/PostList.astro';
 import Subscribe from '../../components/Subscribe.astro';
 import { neighbours, postPath, published, readingTime, relatedPosts, tagPath, type Post } from '../../lib/related';
 import type { Crumb } from '../../lib/seo';
+import { DIRECTORY_NAME, toolPath, tools, toolsForPost } from '../../lib/directory';
 import '../../styles/reading.css';
 
 export async function getStaticPaths() {
@@ -21,6 +22,8 @@ const minutes = readingTime(post.body ?? '');
 const { previous, next } = neighbours(post, all);
 const related = relatedPosts(post, all);
 const references = post.data.references ?? [];
+// AW-DIR-001 AC6: an experiment post links to the projects it tested (none on other posts, which stay unchanged).
+const tested = toolsForPost(post, tools());
 // C1: the trail the page shows; the seo capability renders the same trail as BreadcrumbList (C11).
 const trail: Crumb[] = [{ name: 'Home', path: '/' }, { name: 'Journal', path: '/archive/' }, { name: post.data.title, path: postPath(post) }];
 const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -55,6 +58,15 @@ const arrow = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="curre
         <h2 id="refs-h">References</h2>
         <ul>
           {references.map((r) => <li><a href={r.url} rel="noopener" target="_blank">{r.label}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    {tested.length > 0 && (
+      <section class="refs" aria-labelledby="dir-h" data-directory-tools>
+        <h2 id="dir-h">In the {DIRECTORY_NAME}</h2>
+        <ul>
+          {tested.map((t) => <li><a class="internal" href={toolPath(t)}>{t.name}</a></li>)}
         </ul>
       </section>
     )}

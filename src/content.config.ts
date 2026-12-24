@@ -17,6 +17,8 @@ const posts = defineCollection({
     related: z.array(z.string()).optional(),
     references: z.array(z.object({ label: z.string(), url: z.string().url() })).optional(),
     updated: z.coerce.date().optional(),
+    // AW-DIR-001: an experiment post names the Agentic Software Directory projects it tested (watchlist ids).
+    tools: z.array(z.string()).optional(),
   }),
 });
 

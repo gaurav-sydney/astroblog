@@ -1,0 +1,66 @@
+---
+// A watched project's page (AW-DIR-001 AC3): what it is, why it is watched, where it stands, its alternatives and the
+// experiment posts that tested it. Only the snapshot's public fields and the published posts feed it.
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PostList from '../../components/PostList.astro';
+import { DIRECTORY_NAME, DIRECTORY_PATH, STATUS_LABEL, alternativeLink, experimentsFor, toolPath, tools, type Tool } from '../../lib/directory';
+import { published } from '../../lib/related';
+import { breadcrumbList, softwareApplication } from '../../lib/seo';
+import '../../styles/reading.css';
+
+export function getStaticPaths() {
+  return tools().map((tool) => ({ params: { slug: tool.id }, props: { tool } }));
+}
+const { tool } = Astro.props as { tool: Tool };
+const all = tools();
+const experiments = experimentsFor(tool, await published());
+const alternatives = tool.alternatives.map((a) => alternativeLink(a, all)).filter((a) => a !== null);
+const trail = [{ name: 'Home', path: '/' }, { name: DIRECTORY_NAME, path: DIRECTORY_PATH }, { name: tool.name, path: toolPath(tool) }];
+const fmt = (d?: string) => d ? new Date(`${d}T00:00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+const description = `${tool.name}: ${tool.what}`.slice(0, 240);
+---
+<Base title={`${tool.name}, in the ${DIRECTORY_NAME}`} description={description}
+  ld={[softwareApplication(tool, toolPath(tool)), breadcrumbList(trail)]}>
+  <Breadcrumb trail={trail} />
+  <div class="app-layout app-main" data-tool-page={tool.id}>
+    <header>
+      <h1 class="post-title">{tool.name}</h1>
+      <p class="datetime">
+        <span>{STATUS_LABEL[tool.status]}</span>
+        {tool.license && <><span class="sep" aria-hidden="true">·</span><span>{tool.license}</span></>}
+        {tool.last_reviewed && <><span class="sep" aria-hidden="true">·</span><span>reviewed {fmt(tool.last_reviewed)}</span></>}
+        <span class="sep" aria-hidden="true">·</span><a href={tool.url} rel="noopener" target="_blank">project site ↗</a>
+      </p>
+      <p class="post-dek">{tool.what}</p>
+    </header>
+
+    <article class="prose app-prose">
+      <h2>Why I'm watching it</h2>
+      <p>{tool.why_watching}</p>
+      <h2>Where it stands</h2>
+      <p><strong>{STATUS_LABEL[tool.status]}.</strong> {tool.verdict ?? 'No experiment has concluded yet.'}</p>
+    </article>
+
+    {alternatives.length > 0 && (
+      <section class="refs" aria-labelledby="alt-h" data-alternatives>
+        <h2 id="alt-h">Alternatives</h2>
+        <ul>
+          {alternatives.map((a) => a.external
+            ? <li><a href={a.href} rel="noopener" target="_blank">{a.name}</a></li>
+            : <li><a class="internal" href={a.href}>{a.name}</a></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="related" aria-labelledby="exp-h" data-experiments>
+      <h2 id="exp-h">Experiments</h2>
+      {experiments.length > 0 ? <PostList posts={experiments} /> : <p>No experiment post yet.</p>}
+    </section>
+
+    <p><a href={DIRECTORY_PATH}>← All projects in the {DIRECTORY_NAME}</a></p>
+  </div>
+</Base>
+<style>
+  .refs, .related { margin-top: 32px; }
+</style>

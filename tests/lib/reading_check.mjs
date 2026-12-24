@@ -17,7 +17,10 @@ try {
   await go("/tags/");
   const firstTag = await b.evaluate(`document.querySelector('.tag-index a')?.getAttribute('href')`);
   const codePost = "/posts/how-i-agentified-two-community-websites/";
-  for (const path of [codePost, firstPost, "/archive/", "/tags/", firstTag]) {
+  // AW-DIR-001 AC7: the directory and its first project page (when the snapshot has one).
+  await go("/agentic-software-directory/");
+  const firstTool = await b.evaluate(`document.querySelector('[data-tool] a')?.getAttribute('href')`);
+  for (const path of [codePost, firstPost, "/archive/", "/tags/", firstTag, "/agentic-software-directory/", firstTool]) {
     if (!path) continue;
     await go(path);
     const r = await b.evaluate(`(() => {

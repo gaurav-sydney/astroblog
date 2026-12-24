@@ -7,3 +7,4 @@ domain: content
 title: Content
 capabilities:
 - blog
+- agentic-directory

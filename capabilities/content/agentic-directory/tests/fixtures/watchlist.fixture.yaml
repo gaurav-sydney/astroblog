@@ -1,0 +1,37 @@
+# Mock data for J-DIR-01 (AW-DIR-001). Fixture projects only: never synced into src/data or built into the real site.
+schema_version: '0.1'
+kind: watchlist
+entries:
+  - id: fixture-orchestrator
+    name: Fixture Orchestrator
+    url: https://example.org/fixture-orchestrator
+    license: Apache-2.0
+    category: Fixture frameworks
+    what: A fixture project that orchestrates fixture agents.
+    why_watching: Fixture reason one, to prove the why-watching text renders.
+    status: trialling
+    verdict: Fixture verdict, to prove the verdict renders.
+    alternatives:
+      - fixture-runner
+      - fixture-secret-tool
+      - { name: Outside Fixture, url: https://example.com/outside-fixture }
+    experiment_posts: [zz-dir-fixture-experiment]
+    first_watched: 2026-12-01
+    last_reviewed: 2026-12-18
+    public: true
+    private_notes: FIXTURE-PRIVATE-NOTE must never publish.
+  - id: fixture-runner
+    name: Fixture Runner
+    url: https://example.org/fixture-runner
+    category: Fixture frameworks
+    what: A fixture project that runs fixture tasks.
+    why_watching: Fixture reason two.
+    status: watching
+    public: true
+  - id: fixture-secret-tool
+    name: Fixture Secret Tool
+    url: https://example.org/fixture-secret-tool
+    what: A fixture project that is not public.
+    why_watching: FIXTURE-SECRET-REASON must never publish.
+    status: watching
+    public: false
