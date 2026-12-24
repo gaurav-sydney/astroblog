@@ -1,0 +1,15 @@
+# AutomationWorker's acceptance suite: the lean set that shows the site works, plus the Agentic Web Challenge's own
+# conformance checks (P-AW-1 in LINEAR-PENDING.md). Run with the factory's acceptance kit (FRACTEDGE-platform
+# capabilities/engineering/acceptance-kit); see README.md. The build-time gates stay in tests/run.mjs.
+kit: "0.1"
+delivery: automationworker
+composition:                       # business.yaml in the platform: platform astro, archetype publication (DP-035)
+  stack: astro
+  domain: publication
+  packs: [agentic-web, newsletter] # newsletter: Brevo
+targets:
+  live: https://automationworker.io
+  local: http://127.0.0.1:4321     # the committed dist/ served locally (npx astro preview, or any static server)
+acceptance_criteria:
+  file: ../../docs/specs/automation-worker/blog-hardening/L1.md
+  pattern: '^- \*\*(AC-M[0-9]+):\*\*'
