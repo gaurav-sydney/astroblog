@@ -29,7 +29,7 @@ Changes under `dist/` alone set no type: dist/ is checked by the `dist` gate.
 
 | Gate | File | Checks | Would have caught |
 | --- | --- | --- | --- |
-| hygiene | `gates/hygiene.test.mjs` | No key, token, hosting account id or personal email in any tracked file. The repo is public. | Upload keys or an account id slipping into a commit |
+| hygiene | `gates/hygiene.test.mjs` | No key, token, hosting account id or personal email in any tracked file. The repo is public. The pull request check for keys and private addresses is in place. | Upload keys or an account id slipping into a commit |
 | dist | `gates/dist.test.mjs` | The committed `dist/` is exactly what the source builds, and it carries the `.mjs` and no-cache host rules. | A deploy that differs from the PR; the text/plain `.mjs` that stopped the assistant from booting |
 | contract | `../capabilities/experience/site-assistant/tests/` | The network, manifest and tools through the real runtime, with a scripted model | A tool that stops being confirmed, or that can invent a post |
 | pipeline | `gates/pipeline.test.mjs` | The change-type routing (AC-M1) is pinned; every workflow parses; the workflow triggers on `main` only, deploys a push only with `AUTO_DEPLOY`, and can roll back and drill | A staged workflow GitHub would reject; a routing change that runs too few gates |
