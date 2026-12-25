@@ -7,3 +7,6 @@ node_modules/
 __pycache__/
 .pytest_cache/
 reports/
+
+# The staging stand-in host root (deploy/deploy.mjs --target staging).
+.staging/

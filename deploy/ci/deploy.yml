@@ -1,0 +1,130 @@
+# STAGED here because the push token lacks the Workflows permission (FE-130). Then, unchanged:
+#   git mv deploy/ci/{ci,deploy}.yml .github/workflows/
+# Deploys for Automation Worker (FRACTEDGE ORCHESTRATOR guards 8, 9; principles P6). Runbook: context/runbooks/DEPLOY.md
+# A deploy is a tag, pushed before anything changes: deploy/staging/<YYYY-MM-DD>.<n> or deploy/prod/<YYYY-MM-DD>.<n>.
+#   plan    the tag names the target and the previous tag of that target (the rollback). A prod tag must be on main,
+#           and the production environment must have a required reviewer, or nothing runs.
+#   verify  the baseline gates at the tag (the committed dist/ is what the source builds).
+#   deploy  in the target's GitHub environment (production: Gaurav approves): release dist/ at the tag, verify it
+#           (files, headers, rendered check), and on failure redeploy the previous tag and verify that.
+# Manual run: redeploy any existing deploy tag (a rollback by hand), optionally with a drill that fails the verify
+# on purpose to prove the automatic rollback.
+# staging has no host yet: it releases the same archive into a stand-in root on the runner and verifies it there.
+# Secrets (production environment): HOSTINGER_API_TOKEN, HOSTINGER_USERNAME. See context/secrets.md.
+name: deploy
+
+on:
+  push:
+    tags: ["deploy/staging/*", "deploy/prod/*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing deploy tag to redeploy (deploy/<staging|prod>/<YYYY-MM-DD>.<n>)
+        required: true
+      drill:
+        description: Fail the verify on purpose, to prove the rollback to the previous tag
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_VERSION: 1.55.0
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      sha: ${{ steps.tag.outputs.sha }}
+      target: ${{ steps.tag.outputs.target }}
+      environment: ${{ steps.tag.outputs.environment }}
+      previous: ${{ steps.tag.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The release, its target and its rollback
+        id: tag
+        env: { TAG: "${{ inputs.tag || github.ref_name }}" }
+        run: |
+          git fetch --force --tags origin
+          node deploy/tags.mjs "$TAG" > release.env
+          cat release.env
+          cat release.env >> "$GITHUB_OUTPUT"
+      - name: Production must be protected by a required reviewer
+        if: steps.tag.outputs.target == 'prod'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh api "repos/${{ github.repository }}/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length' > reviewers.txt
+          if [ "$(cat reviewers.txt)" -lt 1 ]; then
+            echo "::error::the production environment has no required reviewer: Settings → Environments → production (context/runbooks/DEPLOY.md)"
+            exit 1
+          fi
+
+  verify:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.plan.outputs.sha }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Baseline gates at the tag
+        run: node tests/run.mjs --gates hygiene,dist,contract --strict
+
+  deploy:
+    needs: [plan, verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: ${{ needs.plan.outputs.environment }}
+    concurrency:
+      group: deploy-${{ needs.plan.outputs.target }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ needs.plan.outputs.target }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      PREVIOUS: ${{ needs.plan.outputs.previous }}
+      HOSTINGER_API_TOKEN: ${{ secrets.HOSTINGER_API_TOKEN }}
+      HOSTINGER_USERNAME: ${{ secrets.HOSTINGER_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ needs.plan.outputs.sha }}", fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Headless Chromium for the rendered check
+        run: npx -y playwright@${PLAYWRIGHT_VERSION} install --with-deps chromium-headless-shell
+      - name: Release the tag
+        id: release
+        run: |
+          git fetch --force --tags origin
+          node deploy/deploy.mjs --target "$TARGET" --ref "$TAG"
+      - name: Verify
+        run: node deploy/verify_live.mjs --target "$TARGET" --ref "$TAG" ${{ inputs.drill && '--drill' || '' }}
+      - name: Roll back to the previous tag
+        if: failure() && steps.release.outcome != 'skipped'
+        run: |
+          if [ -z "${{ needs.plan.outputs.previous }}" ]; then
+            echo "::error::verify failed and $TAG is the first $TARGET release: nothing to roll back to"; exit 1
+          fi
+          echo "::error::verify failed: rolling back to ${{ needs.plan.outputs.previous }}"
+          node deploy/deploy.mjs --target "$TARGET" --ref "${{ needs.plan.outputs.previous }}"
+          node deploy/verify_live.mjs --target "$TARGET" --ref "${{ needs.plan.outputs.previous }}"
+      - name: Report
+        if: always()
+        run: |
+          { echo "## Deploy $TAG → $TARGET"; for f in reports/deploy.json reports/live.json; do
+              if [ -f "$f" ]; then echo '```json'; cat "$f"; echo '```'; fi; done; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: deploy-${{ needs.plan.outputs.target }}-${{ github.run_id }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 90

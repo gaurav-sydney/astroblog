@@ -1,0 +1,67 @@
+# Automation Worker: environments, hosts, paths and bindings. No secrets and no account ids here: those are in
+# secrets.md (names only). The machine-read copy of the deploy targets is deploy/delivery.json "targets". The
+# pipeline gate keeps the two in step (the same target names).
+business: automation-worker
+repo: gaurav-sydney/astroblog            # public
+default_branch: main                    # PRs target main; claude/blog-launch is the old default (origin/HEAD)
+
+targets:
+  staging:
+    status: stand-in                    # no staging host exists yet (see "gaps")
+    github_environment: staging         # created on first use; no reviewers needed
+    tag: deploy/staging/<YYYY-MM-DD>.<n>
+    deploy: deploy/deploy.mjs --target staging   # extracts the release archive into the stand-in root
+    root: .staging/public_html          # on the machine that runs the deploy (AW_STAGING_ROOT overrides it); gitignored
+    serve: tests/lib/serve.mjs          # the host's MIME and no-cache rules, so the verify means the same as on prod
+    verify: deploy/verify_live.mjs --target staging   # files equal the tag's dist/, headers, rendered check
+    secrets: none
+  prod:
+    status: live
+    url: https://automationworker.io/
+    github_environment: production      # must have Gaurav as required reviewer; deploy.yml refuses to run otherwise
+    tag: deploy/prod/<YYYY-MM-DD>.<n>   # must point at a commit on main
+    host: Hostinger static hosting, domain automationworker.io (LiteSpeed/Apache rules from dist/.htaccess)
+    owns: public_html of automationworker.io   # an archive deploy replaces the whole web root
+    outside_web_root:                   # on the host's home directory: never deployed, never in git
+      - ~/fx-config/aw-hero.json        # the hero engine's switch, end date, model, caps, allowed origins
+      - ~/fx-config/aw-anthropic.key    # the site's Anthropic key (secret: see secrets.md)
+      - ~/fx-state/aw-hero/             # rate and budget counters only (no reader data)
+    api: https://developers.hostinger.com   # upload URL → TUS upload → deploy archive → cache purge
+    deploy: deploy/deploy.mjs --target prod
+    verify: deploy/verify_live.mjs --target prod      # retries while the CDN catches up
+    secrets: [HOSTINGER_API_TOKEN, HOSTINGER_USERNAME]
+
+release_artifact: dist/ as committed at the tag   # the dist gate proves it equals what the source builds
+build:
+  command: npm run build                # node deploy/build.mjs: agent-sync, hero prompt, astro build, stable island ids
+  node: 22
+  public_values: deploy/delivery.json build.env   # PUBLIC_BREVO_FORM_ACTION (public: the live form's action)
+
+ci:
+  workflows: [.github/workflows/ci.yml, .github/workflows/deploy.yml]   # or deploy/ci/ while the push token lacks Workflows
+  tiers:                                # deploy/delivery.json "tiers"
+    unit: [hygiene, dist, contract, factory, pipeline, content, seo, brand]
+    browser: [rendered, chat]           # Playwright 1.55.0 chromium-headless-shell; only when the change type needs them
+    platform: [newsletter]              # needs the factory's Brevo twin: red in CI until vendored
+  strict: true                          # tests/run.mjs --strict: a skipped test fails its gate
+
+bindings:
+  partner_sites:                        # capabilities/experience/site-assistant/partner-targets.yaml (target: live)
+    WPCG: { live: wentworthpointcommunitygroup.com.au, staging: darkorchid-swallow-433462.hostingersite.com }
+    WPSC: { live: wentworthpointsportsclub.com.au, staging: staging.wentworthpointsportsclub.com.au }
+    switch: AW_PARTNER_TARGET=staging npm run build   # one build against the partners' staging copies
+  newsletter:
+    form: Brevo native form, double opt-in, list 2, redirect /subscribed (PUBLIC_BREVO_FORM_ACTION)
+    workflows: capabilities/communications/newsletter/integrations/n8n/   # deployed inactive; see DEPLOYED.md there
+  hero_api: public/api/hero.php         # frozen (FE-182): never changed by blog or pipeline work
+  assistant_network: automation_worker_assistant
+
+live_checks:                            # read-only against live
+  - deploy/verify_live.mjs --target prod --ref <live tag> --tries 1
+  - capabilities/experience/site-assistant/tests/live/   # hero_acceptance, chat_check, site_check (see its README)
+
+gaps:
+  - no staging host: staging is the stand-in root on the deploy machine (a host would need Gaurav to create a subdomain)
+  - the Hostinger API path in deploy.mjs has never run (no token yet): the first prod tag proves it
+  - the newsletter gate needs a FRACTEDGE-platform checkout (context/requests/factory-vendor-newsletter-twin.md)
+  - no deploy tags exist yet: the first prod release has no previous tag, so no automatic rollback

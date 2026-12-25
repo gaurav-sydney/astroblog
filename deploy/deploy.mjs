@@ -1,11 +1,15 @@
 #!/usr/bin/env node
-// Deploy dist/ to Hostinger static hosting through the Hostinger API. No MCP connector, no zip binary.
-//   HOSTINGER_API_TOKEN=… HOSTINGER_USERNAME=… node deploy/deploy.mjs [--ref <git-ref>] [--dry-run]
-// --ref deploys dist/ as committed at that ref (rollback: the previous release). Default: the working dist/.
-// Steps: zip → upload URL → TUS create + upload → deploy archive → purge cache. Writes reports/deploy.json.
+// Deploy dist/ to a target from deploy/delivery.json "targets". No MCP connector, no zip binary.
+//   HOSTINGER_API_TOKEN=… HOSTINGER_USERNAME=… node deploy/deploy.mjs --target prod --ref <deploy tag>
+//   node deploy/deploy.mjs --target staging --ref <deploy tag>      (no secrets: the local stand-in host)
+//   node deploy/deploy.mjs --dry-run [--ref <git-ref>]               (builds the archive only)
+// --ref deploys dist/ as committed at that ref (rollback: the previous deploy tag). Default: the working dist/.
+// prod (Hostinger API): zip → upload URL → TUS create + upload → deploy archive → purge cache.
+// staging (kind local): zip → extract the same archive into the staging root (AW_STAGING_ROOT overrides it), which
+// verify_live.mjs serves with the host's MIME and cache rules. Writes reports/deploy.json.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CONFIG, DIST, REPORTS, ROOT, walk } from "../tests/lib/config.mjs";
@@ -14,11 +18,14 @@ import { zipDir } from "./lib/zip.mjs";
 const args = process.argv.slice(2);
 const ref = args.includes("--ref") ? args[args.indexOf("--ref") + 1] : null;
 const dryRun = args.includes("--dry-run");
-const { domain } = CONFIG.site;
+const targetName = args.includes("--target") ? args[args.indexOf("--target") + 1] : null;
+const target = CONFIG.targets[targetName];
+if (!dryRun && !target) { console.error("name the target: --target staging|prod (or --dry-run)"); process.exit(2); }
+const domain = target?.domain || CONFIG.site.domain;
 const { api, archive } = CONFIG.hosting;
 const token = process.env.HOSTINGER_API_TOKEN;
 const username = process.env.HOSTINGER_USERNAME;
-if (!dryRun && (!token || !username)) { console.error("set HOSTINGER_API_TOKEN and HOSTINGER_USERNAME (never in a file in this repo)"); process.exit(2); }
+if (!dryRun && target.kind === "hostinger" && (!token || !username)) { console.error("set HOSTINGER_API_TOKEN and HOSTINGER_USERNAME (never in a file in this repo)"); process.exit(2); }
 
 // 1. The release: dist/ now, or dist/ at a ref.
 let dir = DIST, scratch = null;
@@ -31,7 +38,7 @@ const files = walk(dir);
 if (!files.includes("index.html") || !files.includes(".htaccess")) throw new Error(`${dir} is not a site build (no index.html or .htaccess)`);
 const zip = zipDir(dir, files);
 const commit = execFileSync("git", ["rev-parse", ref || "HEAD"], { cwd: ROOT }).toString().trim();
-const release = { domain, commit, ref: ref || "HEAD", files: files.length, bytes: zip.length,
+const release = { target: targetName || "dry-run", domain: target?.kind === "local" ? null : domain, commit, ref: ref || "HEAD", files: files.length, bytes: zip.length,
   sha256: createHash("sha256").update(zip).digest("hex"), at: new Date().toISOString() };
 console.log(`release ${commit.slice(0, 8)}: ${files.length} files, ${zip.length} bytes`);
 
@@ -48,6 +55,22 @@ async function call(method, path, body) {
 }
 
 if (dryRun) { console.log("dry run: nothing uploaded"); console.log(JSON.stringify(release, null, 1)); process.exit(0); }
+const report = () => { mkdirSync(REPORTS, { recursive: true }); writeFileSync(join(REPORTS, "deploy.json"), JSON.stringify(release, null, 1) + "\n"); };
+if (target.kind === "local") {
+  // The staging stand-in: replace the whole root with the archive's contents, as the host's archive deploy does.
+  const root = process.env.AW_STAGING_ROOT || join(ROOT, target.root);
+  const tmp = mkdtempSync(join(tmpdir(), "archive-"));
+  try {
+    writeFileSync(join(tmp, archive), zip);
+    mkdirSync(root, { recursive: true });
+    for (const name of readdirSync(root)) rmSync(join(root, name), { recursive: true, force: true });
+    execFileSync("python3", ["-I", "-m", "zipfile", "-e", join(tmp, archive), root]);
+  } finally { rmSync(tmp, { recursive: true, force: true }); if (scratch) rmSync(scratch, { recursive: true, force: true }); }
+  writeFileSync(join(root, ".release.json"), JSON.stringify(release, null, 1) + "\n");
+  console.log(`  released to the staging root (${walk(root).length - 1} files)`);
+  report();
+  process.exit(0);
+}
 try {
   // 2. A short-lived upload URL and its keys. They stay in memory and are never printed.
   const up = await call("POST", "/api/hosting/v1/files/upload-urls", { username, domain });
@@ -64,6 +87,5 @@ try {
   console.log("  deployed");
   await call("DELETE", `/api/hosting/v1/accounts/${username}/websites/${domain}/cache/clear`);
   console.log("  cache cleared");
-  mkdirSync(REPORTS, { recursive: true });
-  writeFileSync(join(REPORTS, "deploy.json"), JSON.stringify(release, null, 1) + "\n");
+  report();
 } finally { if (scratch) rmSync(scratch, { recursive: true, force: true }); }
