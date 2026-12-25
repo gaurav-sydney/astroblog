@@ -39,3 +39,12 @@ test("the deploy target file stays untracked", () => {
   const tracked = execFileSync("git", ["ls-files", ".hostinger"], { cwd: ROOT }).toString().trim();
   assert.equal(tracked, "", ".hostinger/ names the hosting account and must not be committed");
 });
+
+test("AC-PC5: every pull request, drafts too, is checked for keys and private addresses, and none of its code is run", () => {
+  const flow = readFileSync(join(ROOT, ".github/workflows/public-check.yml"), "utf8").replace(/^\s*#.*$/gm, "");
+  const trigger = flow.slice(flow.indexOf("\non:"), flow.indexOf("\nconcurrency:"));
+  assert.match(trigger, /^\non:\n  pull_request:\n    types: \[opened, reopened, synchronize\]\s*$/, "every pull request, with no branch or path left out");
+  assert.doesNotMatch(flow, /pull_request_target|continue-on-error|^\s*(- )?if:/m);
+  assert.doesNotMatch(flow, /run:.*(^|[\s;&])(\.\/)?repo\/|working-directory/m);
+  assert.equal(flow.match(/persist-credentials: false/g)?.length, 2, "no checkout keeps its token");
+});
