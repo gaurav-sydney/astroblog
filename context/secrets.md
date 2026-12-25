@@ -8,6 +8,7 @@ from hidden prompts (`read -rsp`). The pipeline gate checks that this file names
 | --- | --- | --- | --- | --- |
 | `HOSTINGER_API_TOKEN` | Hostinger API token | `deploy/deploy.mjs --target prod` (`deploy.yml` deploy job) | GitHub → astroblog → Settings → Environments → `production` → Environment secrets (or a repository secret). Created in hPanel → Account → API. | Gaurav |
 | `HOSTINGER_USERNAME` | The hosting account id of automationworker.io (the `u…` id). Kept secret so it never shows in a log of this public repo. | `deploy/deploy.mjs --target prod` | Same as `HOSTINGER_API_TOKEN` | Gaurav |
+| `FACTORY_BOT_TOKEN` | A GitHub token that reads the private factory repo and merges here | `factory-gate.yml` (runs the gate), `public-check.yml` (reads the check's rules) | GitHub repository secret, set once by the factory's `ci-merge-setup.sh`. A pull request from a fork gets no secrets. | Gaurav |
 | `GITHUB_TOKEN` | The workflow's own token (contents: read) | `deploy.yml` plan job: reads the `production` environment's reviewers | Provided by GitHub Actions | GitHub |
 | `aw-anthropic.key` | The site's Anthropic key for the capped hero engine | `public/api/hero.php` (frozen, FE-182) | On the host, `~/fx-config/aw-anthropic.key`, mode 600, outside `public_html`. Never deployed. | Gaurav |
 | `aw-hero.json` | The hero engine's config. Not secret, but host-only: switch, end date, model, caps, allowed origins. | `public/api/hero.php` | On the host, `~/fx-config/aw-hero.json` | Gaurav |
