@@ -1,0 +1,84 @@
+# STAGED here because the push token lacks the Workflows permission (FE-130). Then, unchanged:
+#   git mv deploy/ci/{ci,deploy}.yml .github/workflows/
+# CI for Automation Worker (FRACTEDGE ORCHESTRATOR guards 1, 3; principles P6). Runbook: context/runbooks/DEPLOY.md
+# Every PR and every push to main runs every test root, cheapest tier first, and nothing passes unrun:
+#   unit        every non-browser gate (hygiene, dist, contract, factory, pipeline, content, seo, brand), always
+#   browser     headless Chromium (rendered, chat), only when the change's type needs them; after unit passes
+#   newsletter  the n8n workflows on the factory's Brevo twin. Red until the twin is vendored into this repo (see the
+#               factory request in context/README.md): a suite that cannot run fails, it never passes quietly.
+# --strict makes a skipped test fail its gate. No step here may be made to pass regardless (the pipeline gate checks).
+# Deploys are not here: they run from deploy tags (deploy.yml).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PLAYWRIGHT_VERSION: 1.55.0
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Unit and CLI gates (every one, every time)
+        run: node tests/run.mjs --all --tier unit --strict
+      - name: Report
+        if: always()
+        run: if [ -f reports/summary.md ]; then cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+  browser:
+    needs: unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Headless Chromium
+        run: npx -y playwright@${PLAYWRIGHT_VERSION} install --with-deps chromium-headless-shell
+      - name: Browser gates for this change
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then BASE=origin/${{ github.base_ref }}
+          elif [ "${{ github.event.before }}" != 0000000000000000000000000000000000000000 ]; then BASE=${{ github.event.before }}
+          else BASE=HEAD~1; fi
+          node tests/run.mjs --changed "$BASE" --tier browser --strict
+      - name: Report
+        if: always()
+        run: if [ -f reports/summary.md ]; then cat reports/summary.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ github.sha }}
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 30
+
+  newsletter:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci
+      - run: python -m pip install pytest==8.3.4 PyYAML==6.0.2
+      - name: The n8n workflows on the Brevo twin
+        run: node tests/run.mjs --gates newsletter --strict

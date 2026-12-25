@@ -27,6 +27,8 @@ test("the WordPress agentification kit's own tests pass", () => {
   delete env.NODE_TEST_CONTEXT;   // a nested runner would report to this one instead of printing
   const out = execFileSync("node", ["--test", "tests/reads.test.mjs", "tests/build.test.mjs"], { cwd: join(ROOT, "kits/wordpress-agentify"), encoding: "utf8", env });
   assert.match(out, /# fail 0/);
+  assert.match(out, /# skipped 0/, "none of the kit's tests is skipped");
+  assert.match(out, /# todo 0/);
 });
 
 test("the runtime is the pinned reference runtime plus the kit's declared patches", async () => {
