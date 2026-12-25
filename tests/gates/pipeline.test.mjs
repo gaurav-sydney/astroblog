@@ -169,3 +169,10 @@ test("AC-C3: the lane's context pack is complete, and names every secret the wor
   const skill = readFileSync(join(ROOT, "context/skills/aw-lane/SKILL.md"), "utf8");
   assert.match(skill, /^---\nname: aw-lane\ndescription: .+\n---/, "the skill has its frontmatter");
 });
+
+test("AC-R1: the repo's rules keep live behind Gaurav's yes, and track work in GitHub issues", () => {
+  const rules = readFileSync(join(ROOT, "CLAUDE.md"), "utf8");
+  assert.match(rules, /nothing goes live without Gaurav's yes/);
+  assert.match(rules, /Work is tracked in GitHub issues/);
+  assert.doesNotMatch(rules, /linear issue create/);
+});

@@ -16,11 +16,13 @@ Code sessions (claude-squad `cs`), each on its own branch and worktree.
   target's published capability contract, not its files.
 - **One story per session, one branch per story.** Keep sessions on separate files so merges don't conflict.
 - **Secrets:** names only in files; values come from CI secrets or hidden prompts. Never commit a value.
-- **Live sites (Gaurav, 22 Dec 2026):** staging first. Developer workers never touch production. The orchestrator
-  promotes to production by `factory deploy <delivery> prod` only after the production gate passes: the same commit
-  passed staging deploy, verify and the existing acceptance tests (`verified/staging/*` tag); REST and MCP contracts
-  unchanged or only added to; every data change has a rollback path; a `deploy/prod/*` tag is pushed first.
-  Licensed plugins (ProfilePress, wpDataTables, Directorist) are worked on staging only, payments in test mode.
+- **Live sites (Gaurav, 22 to 25 Dec 2026):** staging first, and nothing goes live without Gaurav's yes to that release.
+  Developer workers never touch production. On his yes, `factory deploy <delivery> prod` promotes it once the production
+  gate passes: the same commit passed staging deploy, verify and the existing acceptance tests (`verified/staging/*` tag);
+  REST and MCP contracts unchanged or only added to; every data change has a rollback path; a `deploy/prod/*` tag is pushed first.
+  Licensed plugins (ProfilePress, wpDataTables, Directorist) run their paid builds on live only, and never go in a repo.
+  Staging runs their free versions. What needs the paid features is tested on live with read-only checks: no writes, no
+  payments, no test data left behind.
 - **The agentic hero is frozen (Gaurav, 7 Dec 2026).** The Open Agentic Web feature (FE-182: the generative hero,
   the site-assistant and the hero API) is complete and is one feature among many. Regular blog work — publishing,
   SEO, the reading experience, cross-linking — must never change it: no edits to `src/components/hero/`,
